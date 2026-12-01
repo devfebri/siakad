@@ -42,7 +42,7 @@
                     <p style="margin:16px 0 0;"><a href="{{ $riwayat }}" style="display:inline-block;background:#f59e0b;color:#0f172a;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:10px;">Lihat Percakapan Saya</a></p>
                 @elseif ($jenis === 'diteruskan')
                     <p style="margin:0 0 12px;">Halo <strong>{{ $sesi->nama }}</strong>,</p>
-                    <p style="margin:0 0 12px;">Pertanyaan Anda belum ada di daftar jawaban otomatis, sehingga kami teruskan ke petugas {{ $sekolah }}:</p>
+                    <p style="margin:0 0 12px;">{{ empty($data['minta_petugas']) ? 'Pertanyaan Anda belum ada di daftar jawaban otomatis, sehingga kami teruskan ke petugas' : 'Anda meminta berbicara dengan petugas. Permintaan Anda sudah kami teruskan ke petugas' }} {{ $sekolah }}:</p>
                     <div style="margin:0 0 12px;padding:14px 16px;background:#f1f5f9;border-left:4px solid #f59e0b;border-radius:8px;white-space:pre-wrap;">{{ $data['isi'] ?? '' }}</div>
                     <p style="margin:0;">Petugas akan membalas ke email ini pada jam layanan berikutnya.</p>
                     <p style="margin:16px 0 0;"><a href="{{ $riwayat }}" style="display:inline-block;background:#f59e0b;color:#0f172a;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:10px;">Lihat Percakapan Saya</a></p>

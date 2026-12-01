@@ -31,7 +31,7 @@
         <div>
             <h3 class="mb-4 text-sm font-bold tracking-wide text-accent uppercase">Tautan</h3>
             <ul class="space-y-2 text-sm">
-                @foreach (array_filter([['Profil Sekolah', route('profil'), null], ['Akademik', route('akademik'), null], ['Berita', route('berita'), 'konten_web'], ['Pengumuman', route('pengumuman'), 'konten_web'], ['Agenda', route('agenda'), 'konten_web'], ['Galeri', route('galeri'), 'konten_web'], ['Unduhan', route('unduhan'), 'unduhan'], ['PPDB', route('ppdb'), 'ppdb']], fn ($t) => $t[2] === null || \App\Support\AksesSekolah::modul($t[2])) as [$l, $u])
+                @foreach (array_filter([['Profil Sekolah', route('profil'), null], ['Akademik', route('akademik'), null], ['Berita', route('berita'), 'konten_web'], ['Pengumuman', route('pengumuman'), 'konten_web'], ['Agenda', route('agenda'), 'konten_web'], ['Galeri', route('galeri'), 'konten_web'], ['Unduhan', route('unduhan'), 'unduhan'], ['Aplikasi', route('aplikasi'), null], ['PPDB', route('ppdb'), 'ppdb']], fn ($t) => $t[2] === null || \App\Support\AksesSekolah::modul($t[2])) as [$l, $u])
                     <li><a href="{{ $u }}" class="text-white/70 no-underline transition hover:text-accent"><i class="bi bi-chevron-right text-[0.6rem]"></i> {{ $l }}</a></li>
                 @endforeach
             </ul>

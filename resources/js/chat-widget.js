@@ -38,6 +38,15 @@ function initChat() {
         $(layar).css('display', 'flex');
     }
 
+    /** Layar awal punya dua bagian: jawaban cepat (beranda) dan formulir data diri. */
+    function bagianAwal(formulir) {
+        $('#chat-home').toggle(!formulir);
+        $('#chat-form-wrap').toggle(formulir);
+        $('#chat-start').scrollTop(0);
+    }
+    $('#chat-to-form').on('click', () => { bagianAwal(true); $('#chat-nama').trigger('focus'); });
+    $('#chat-back').on('click', () => bagianAwal(false));
+
     // ------------------------------------------------------------ panel
     function bukaPanel() {
         state.open = true;
@@ -98,6 +107,7 @@ function initChat() {
         state.token = null; state.lastId = 0; state.closed = false; state.rendered.clear();
         $list.empty();
         $('#chat-form')[0].reset();
+        bagianAwal(false);
         $('#chat-ended').hide();
         $('#chat-compose').show();
         $('#chat-queue').hide();
@@ -209,9 +219,28 @@ function initChat() {
         return b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
     }
 
+    /** Nama mudah dibaca untuk halaman situs ini sendiri; tautan lain tampil apa adanya. */
+    function labelTautan(url) {
+        try {
+            const u = new URL(url);
+            const halaman = u.origin === window.location.origin && u.pathname.match(/\/(ppdb|agenda|kontak)\/?$/);
+            if (halaman) return { ppdb: 'Buka halaman PPDB →', agenda: 'Buka halaman Agenda →', kontak: 'Buka halaman Kontak →' }[halaman[1]];
+        } catch { /* bukan URL yang sah */ }
+        return url;
+    }
+
+    /** Teks pesan dengan alamat http/https yang bisa ditekan. Semua bagian dimasukkan sebagai teks (aman dari XSS). */
+    function teksBertaut($el, teks) {
+        teks.split(/(https?:\/\/[^\s]*[^\s.,;:!?)])/).forEach((bagian, i) => {
+            if (i % 2) $el.append($('<a target="_blank" rel="noopener noreferrer" class="font-bold break-all text-inherit underline">').attr('href', bagian).text(labelTautan(bagian)));
+            else if (bagian) $el.append(document.createTextNode(bagian));
+        });
+        return $el;
+    }
+
     /** Isi gelembung: teks (bila ada) dan lampiran (gambar = pratinjau, PDF = tautan). */
     function isiGelembung($bubble, m) {
-        if (m.body) $bubble.append($('<div class="whitespace-pre-wrap break-words">').text(m.body));
+        if (m.body) $bubble.append(teksBertaut($('<div class="whitespace-pre-wrap break-words leading-relaxed">'), m.body));
         (m.attachments || []).forEach((a) => {
             if (a.is_image) {
                 $bubble.append($('<a target="_blank" rel="noopener" class="mt-1 block">').attr('href', a.url).append($('<img class="max-h-44 rounded-lg" loading="lazy" alt="">').attr('src', a.url)));
@@ -259,12 +288,12 @@ function initChat() {
 
     /** Tombol pilihan cepat dari chatbot. */
     function tombolFaq(daftar) {
-        const $g = $('<div class="chat-faq-btns mt-2 flex flex-wrap gap-1.5">');
-        daftar.forEach((b) => $('<button type="button" class="rounded-full border border-primary/30 bg-white px-3 py-1 text-xs font-semibold text-primary hover:bg-primary hover:text-white">').text(b.label).on('click', function () {
+        const $g = $('<div class="chat-faq-btns mt-2 flex flex-col items-stretch gap-1.5">');
+        daftar.forEach((b) => $('<button type="button" class="cursor-pointer rounded-xl border-2 border-primary/25 bg-white px-3.5 py-2 text-left text-sm font-bold text-primary transition hover:border-primary hover:bg-primary hover:text-white disabled:opacity-50">').text(b.label).on('click', function () {
             if (!state.token || state.closed) return;
             $g.find('button').prop('disabled', true);
             $.ajax({ url: urls.faq, method: 'POST', data: { token: state.token, faq_id: b.id }, dataType: 'json' })
-                .done((res) => { renderPesan(res.message); (res.extra || []).forEach(renderPesan); scrollBawah(true); })
+                .done((res) => { renderPesan(res.message); (res.extra || []).forEach(renderPesan); scrollBawah(true); poll(true); }) // segarkan banner "menunggu petugas"
                 .fail((xhr) => { $g.find('button').prop('disabled', false); tampilConn(xhr.status === 429 ? 'Terlalu cepat, tunggu sebentar.' : 'Gagal memuat jawaban. Coba lagi.'); setTimeout(() => tampilConn(''), 3000); });
         }).appendTo($g));
         return $g;
@@ -341,17 +370,24 @@ function initChat() {
     /** Banner antrian: posisi, estimasi tunggu, dan tawaran balas lewat email bila menunggu > 10 menit. */
     function tampilAntrian(res) {
         const q = res.queue;
-        if (res.closed || (!q && !res.balas_email) || (res.bot_mode && !res.balas_email)) return $('#chat-queue').hide();
+        const menunggu = !!res.menunggu_petugas;
+        if (res.closed || (!q && !res.balas_email) || (res.bot_mode && !res.balas_email && !menunggu)) return $('#chat-queue').hide();
+
+        $('#chat-queue-spin').toggle(!res.balas_email);
+        $('#chat-queue-icon').toggle(!!res.balas_email);
+        $('#chat-offer-text').text(menunggu ? 'Tidak bisa menunggu? Minta dibalas lewat email saja.' : 'Antreannya cukup panjang. Anda mau menunggu, atau dibalas nanti lewat email?');
 
         let teks;
         if (res.balas_email) {
             teks = 'Pesan Anda akan dibalas lewat email.';
+        } else if (menunggu) {
+            teks = q.agents_online && res.jam_buka !== false ? `Menunggu petugas. Anda antrean ke-${q.position}` : 'Menunggu petugas membalas...';
         } else {
-            teks = `Anda di antrian ke-${q.position} · estimasi tunggu ±${q.estimate_min} menit`;
+            teks = `Mohon tunggu. Anda antrean ke-${q.position}, kira-kira ${q.estimate_min} menit lagi`;
             if (!q.agents_online) teks += ' (menunggu petugas tersedia)';
         }
         $('#chat-queue-text').text(teks);
-        $('#chat-offer').toggle(!!q?.offer_email && !state.tolakTawaran);
+        $('#chat-offer').toggle((menunggu || !!q?.offer_email) && !state.tolakTawaran);
         $('#chat-queue').show();
     }
 

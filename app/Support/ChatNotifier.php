@@ -49,9 +49,9 @@ class ChatNotifier
     }
 
     /** Pertanyaan yang tidak terjawab bot: konfirmasi ke pengunjung dan beri tahu semua admin. */
-    public static function diteruskan(ChatSession $sesi, string $isi): void
+    public static function diteruskan(ChatSession $sesi, string $isi, bool $mintaPetugas = false): void
     {
-        self::kirim($sesi->email, new ChatMail($sesi, 'diteruskan', ['isi' => $isi]));
+        self::kirim($sesi->email, new ChatMail($sesi, 'diteruskan', ['isi' => $isi, 'minta_petugas' => $mintaPetugas]));
 
         if ($sesi->email_admin_at) {
             return;

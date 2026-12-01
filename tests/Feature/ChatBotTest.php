@@ -274,6 +274,89 @@ class ChatBotTest extends TestCase
         $this->postJson('/chat/faq', ['token' => $token2, 'faq_id' => $faq->id])->assertStatus(409);
     }
 
+    // ------------------------------------------------------------ jawaban mudah dibaca
+
+    public function test_baris_kontak_kosong_tidak_ditampilkan(): void
+    {
+        config(['school.whatsapp' => null, 'school.telepon' => '0741 1234', 'school.email' => null]);
+
+        $isi = ChatBot::isi("Hubungi:
+📞 Telepon: {telepon}
+💬 WhatsApp: {whatsapp}
+✉️ Email: {email}");
+
+        $this->assertSame("Hubungi:
+📞 Telepon: 0741 1234", $isi);
+    }
+
+    public function test_jawaban_cepat_menjadi_tautan_dan_tetap_aman(): void
+    {
+        $html = ChatBot::keHtml("<script>x</script>
+{ppdb_url}
+https://contoh.test/a.");
+
+        $this->assertStringNotContainsString('<script>', $html);
+        $this->assertStringContainsString('href="'.route('ppdb').'"', $html);
+        $this->assertStringContainsString('Buka halaman PPDB', $html);
+        $this->assertStringContainsString('>https://contoh.test/a</a>.', $html);
+    }
+
+    public function test_migrasi_memperbarui_jawaban_bawaan_tanpa_menimpa_ubahan_admin(): void
+    {
+        $migrasi = require database_path('migrations/2026_12_01_000001_perbarui_jawaban_chat_bawaan.php');
+        $baru = ChatFaq::where('pertanyaan', 'Jadwal kegiatan')->value('jawaban');
+        ChatFaq::where('pertanyaan', 'Surat & administrasi')->update(['jawaban' => 'Buatan admin']);
+
+        $migrasi->down();
+        $this->assertNotSame($baru, ChatFaq::where('pertanyaan', 'Jadwal kegiatan')->value('jawaban'));
+        $migrasi->up();
+
+        $this->assertSame($baru, ChatFaq::where('pertanyaan', 'Jadwal kegiatan')->value('jawaban'));
+        $this->assertSame('Buatan admin', ChatFaq::where('pertanyaan', 'Surat & administrasi')->value('jawaban'));
+    }
+
+    // ------------------------------------------------------------ menunggu petugas
+
+    public function test_tombol_menghubungi_petugas_membuat_pengunjung_menunggu_di_antrean(): void
+    {
+        User::factory()->create(['role' => 'admin', 'email' => 'admin@contoh.test']);
+        [$token] = $this->mulai();
+        $faq = ChatFaq::where('pertanyaan', 'Menghubungi petugas')->firstOrFail();
+
+        $res = $this->postJson('/chat/faq', ['token' => $token, 'faq_id' => $faq->id])->assertCreated();
+        $this->assertStringContainsString('Mohon tunggu, Dewi', $res->json('extra.0.body'));
+        $this->assertSame([], $res->json('extra.0.buttons'));
+        $this->getJson("/chat/poll?token=$token")->assertJsonPath('menunggu_petugas', true);
+        Mail::assertQueued(ChatMail::class, fn (ChatMail $m) => $m->jenis === 'masuk' && $m->hasTo('admin@contoh.test'));
+
+        // pesan berikutnya dikonfirmasi sekali saja, tidak dijawab otomatis
+        $this->assertStringContainsString('sudah masuk', $this->kirim($token, 'jam buka berapa?')->json('extra.0.body'));
+        $this->assertSame([], $this->kirim($token, 'halo petugas')->json('extra'));
+        $this->assertFalse(ChatSession::first()->balas_email, 'tetap di antrean otomatis');
+
+        // begitu petugas online, chat tersambung dan status menunggu hilang
+        $this->petugasOnline();
+        $this->getJson("/chat/poll?token=$token")->assertJsonPath('status', 'dilayani')->assertJsonPath('menunggu_petugas', false);
+    }
+
+    public function test_menunggu_petugas_bisa_diganti_balasan_email(): void
+    {
+        [$token] = $this->mulai();
+        $this->kirim($token, 'saya mau bicara dengan petugas');
+
+        $this->postJson('/chat/leave', ['token' => $token])->assertOk()->assertJsonPath('menunggu_petugas', false)->assertJsonPath('balas_email', true);
+    }
+
+    public function test_hanya_kalimat_permintaan_yang_memanggil_petugas(): void
+    {
+        foreach (['petugas', 'Admin!', 'saya mau bicara dengan petugas', 'tolong sambungkan ke admin', 'Menghubungi petugas'] as $ya) {
+            $this->assertTrue(ChatBot::mintaPetugas($ya), $ya);
+        }
+        foreach (['biaya administrasi berapa', 'siapa petugas perpustakaan', 'jam buka sekolah'] as $tidak) {
+            $this->assertFalse(ChatBot::mintaPetugas($tidak), $tidak);
+        }
+    }
+
     // ------------------------------------------------------------ pengaturan admin
 
     public function test_admin_menyimpan_jam_layanan_dan_hari_libur(): void

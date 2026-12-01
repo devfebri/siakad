@@ -58,6 +58,14 @@ return [
         ],
     ],
 
+    'aplikasi' => [
+        'label' => 'Menu Aplikasi',
+        'icon' => 'grid',
+        'fields' => [
+            'aplikasi' => ['label' => 'Aplikasi Tambahan', 'type' => 'textarea', 'rules' => ['nullable', 'string', 'max:5000'], 'hint' => 'Satu aplikasi per baris: Nama | Tautan | Keterangan | ikon. Contoh: E-Rapor | https://erapor.sekolah.sch.id | Rapor digital | journal-check. Keterangan dan ikon (nama Bootstrap Icons) boleh dikosongkan. Tautan harus diawali http:// atau https://. Layanan bawaan seperti PPDB dan Unduhan sudah tampil otomatis.'],
+        ],
+    ],
+
     'ppdb' => [
         'label' => 'PPDB',
         'icon' => 'person-plus',

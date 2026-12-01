@@ -90,6 +90,7 @@ Route::get('/pengumuman', [SitusController::class, 'pengumuman'])->name('pengumu
 Route::get('/agenda', [SitusController::class, 'agenda'])->name('agenda');
 Route::get('/galeri', [SitusController::class, 'galeri'])->name('galeri');
 Route::get('/kontak', [SitusController::class, 'kontak'])->name('kontak');
+Route::get('/aplikasi', [SitusController::class, 'aplikasi'])->name('aplikasi');
 Route::get('/unduhan', [UnduhanPublikController::class, 'index'])->name('unduhan');
 Route::get('/unduhan/{unduhan}/unduh', [UnduhanPublikController::class, 'unduh'])->middleware('throttle:60,1')->name('unduhan.unduh');
 

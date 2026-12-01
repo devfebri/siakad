@@ -75,13 +75,14 @@
     @php
         $akses = array_slice(array_values(array_filter([
             ['Portal Sekolah', 'Siswa, guru, orang tua', 'box-arrow-in-right', auth()->check() ? auth()->user()->dashboardUrl() : route('login'), true],
+            ['Aplikasi', 'Semua layanan digital', 'grid-fill', route('aplikasi'), true],
             ['PPDB Online', 'Daftar peserta didik baru', 'pencil-square', route('ppdb'), $ppdbAktif],
             ['Pengumuman', 'Info resmi sekolah', 'megaphone-fill', route('pengumuman'), $konten],
             ['Agenda', 'Jadwal kegiatan', 'calendar-event-fill', route('agenda'), $konten],
             ['Unduhan', 'Berkas dan formulir', 'download', route('unduhan'), \App\Support\AksesSekolah::modul('unduhan')],
             ['Akademik', 'Program dan pelajaran', 'journal-bookmark-fill', route('akademik'), true],
             ['Kontak', 'Hubungi sekolah', 'chat-dots-fill', route('kontak'), true],
-        ], fn ($a) => $a[4])), 0, 5);
+        ], fn ($a) => $a[4])), 0, 6);
     @endphp
     <nav class="relative z-10 -mt-20 px-4 sm:px-6 lg:px-8" aria-label="Akses cepat">
         <div class="mx-auto flex max-w-7xl flex-wrap justify-center gap-3 sm:gap-4">

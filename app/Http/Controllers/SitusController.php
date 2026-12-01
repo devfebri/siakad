@@ -90,6 +90,11 @@ class SitusController extends Controller
         ]);
     }
 
+    public function aplikasi(): View
+    {
+        return view('public.aplikasi', ['aplikasi' => \App\Support\AplikasiSekolah::daftar()]);
+    }
+
     public function akademik(): View
     {
         return view('public.akademik', [

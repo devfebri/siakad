@@ -50,7 +50,7 @@ class ChatController extends Controller
             'ip' => $request->ip(),
         ]);
 
-        $session->addMessage('system', 'Halo '.$session->nama.', terima kasih telah menghubungi '.config('school.short_name').'. Silakan tulis pertanyaan Anda, petugas akan segera membalas.');
+        $session->addMessage('system', 'Halo '.$session->nama.', terima kasih telah menghubungi '.config('school.short_name').'. Silakan tulis pertanyaan Anda di kolom bawah.');
         ChatNotifier::dimulai($session);
         ChatQueue::dispatch();
         $session->refresh();
@@ -95,6 +95,9 @@ class ChatController extends Controller
         $pesan = $session->addMessage('visitor', $faq->pertanyaan);
         $session->update(['last_visitor_at' => now()]);
         $hasil = ChatBot::tangani($session, $faq->pertanyaan, $faq);
+        if ($hasil['diteruskan']) {
+            ChatNotifier::diteruskan($session, $faq->pertanyaan, true);
+        }
 
         return response()->json(['message' => $this->bentuk($pesan), 'extra' => array_map(fn ($m) => $this->bentuk($m), $hasil['pesan'])], 201);
     }
@@ -115,7 +118,7 @@ class ChatController extends Controller
 
         $hasil = ChatBot::tangani($session, $isi);
         if ($hasil['diteruskan']) {
-            ChatNotifier::diteruskan($session, $isi);
+            ChatNotifier::diteruskan($session, $isi, ChatBot::menungguPetugas($session));
         }
 
         return ['extra' => array_map(fn ($m) => $this->bentuk($m), $hasil['pesan'])];
@@ -272,6 +275,7 @@ class ChatController extends Controller
             'rated' => $session->rating !== null,
             'jam_buka' => ChatHours::buka(),
             'bot_mode' => ChatBot::aktif($session),
+            'menunggu_petugas' => ChatBot::menungguPetugas($session),
         ];
     }
 

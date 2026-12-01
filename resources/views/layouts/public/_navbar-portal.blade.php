@@ -7,6 +7,7 @@
         ['Berita', route('berita'), ['berita*', 'pengumuman*', 'agenda*']],
         ['Galeri', route('galeri'), ['galeri*']],
         ['Unduhan', route('unduhan'), ['unduhan*']],
+        ['Aplikasi', route('aplikasi'), ['aplikasi*']],
         ['Kontak', route('kontak'), ['kontak*']],
     ];
 
@@ -60,27 +61,27 @@
                 </span>
             </a>
 
-            <nav class="ml-auto hidden items-center lg:flex" aria-label="Navigasi utama">
+            <nav class="ml-auto hidden items-center xl:flex" aria-label="Navigasi utama">
                 @foreach ($menu as [$label, $url, $match])
                     @php $aktif = request()->is(...$match); @endphp
                     <a href="{{ $url }}" @if ($aktif) aria-current="page" @endif
                        @class([
-                           'rounded-full px-3.5 py-2 text-sm font-bold no-underline transition',
+                           'rounded-full px-3 py-2 text-sm font-bold no-underline transition',
                            'bg-primary text-white shadow-sm hover:text-white' => $aktif,
                            'text-slate-700 hover:bg-accent-soft hover:text-primary' => ! $aktif,
                        ])>{{ $label }}</a>
                 @endforeach
             </nav>
 
-            <div class="ml-auto flex items-center gap-2 lg:ml-3">
+            <div class="ml-auto flex items-center gap-2 xl:ml-3">
                 @if (\App\Support\AksesSekolah::modul('ppdb'))<a href="{{ route('ppdb') }}" class="btn btn-accent btn-sm sm:text-sm"><i class="bi bi-pencil-square"></i> Daftar Sekarang</a>@endif
-                <button type="button" class="btn btn-outline btn-sm lg:hidden" @click="menu = !menu" :aria-expanded="menu" aria-controls="menu-mobile" aria-label="Menu">
+                <button type="button" class="btn btn-outline btn-sm xl:hidden" @click="menu = !menu" :aria-expanded="menu" aria-controls="menu-mobile" aria-label="Menu">
                     <i class="bi text-lg" :class="menu ? 'bi-x-lg' : 'bi-list'"></i>
                 </button>
             </div>
         </div>
 
-        <nav id="menu-mobile" x-cloak x-show="menu" x-transition class="border-t border-slate-100 bg-white px-4 py-3 lg:hidden" aria-label="Navigasi seluler">
+        <nav id="menu-mobile" x-cloak x-show="menu" x-transition class="max-h-[75vh] overflow-y-auto border-t border-slate-100 bg-white px-4 py-3 xl:hidden" aria-label="Navigasi seluler">
             @foreach ($menu as [$label, $url, $match])
                 <a href="{{ $url }}" @class(['block rounded-lg px-3 py-2.5 text-sm font-semibold no-underline', 'bg-primary-soft text-primary' => request()->is(...$match), 'text-slate-700' => ! request()->is(...$match)])>{{ $label }}</a>
             @endforeach

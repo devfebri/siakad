@@ -51,6 +51,9 @@ return [
     'stat_prestasi' => null,
     'stat_alumni' => null,
 
+    // Aplikasi tambahan di halaman Aplikasi, satu per baris: Nama | Tautan | Keterangan | ikon
+    'aplikasi' => null,
+
     // PPDB
     'ppdb_aktif' => false,
     'ppdb_tahun_ajaran' => null,
