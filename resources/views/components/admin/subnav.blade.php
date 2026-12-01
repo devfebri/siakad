@@ -4,7 +4,7 @@
     @foreach ($items as [$label, $url, $match])
         <a href="{{ $url }}" @class([
             'rounded-xl px-4 py-2 text-sm font-semibold no-underline transition',
-            'bg-primary text-white shadow-sm' => request()->is(...$match),
+            'bg-primary text-white shadow-sm hover:text-white' => request()->is(...$match),
             'text-slate-600 hover:bg-primary-soft hover:text-primary' => ! request()->is(...$match),
         ])>{{ $label }}</a>
     @endforeach

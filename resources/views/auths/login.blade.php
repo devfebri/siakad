@@ -14,18 +14,21 @@
 @endphp
 
 @section('content')
-    <div class="grid min-h-screen lg:grid-cols-2">
+    <div class="grid min-h-screen lg:grid-cols-2 max-lg:grid-rows-[auto_1fr]">
+        <div class="garis-sekolah fixed inset-x-0 top-0 z-10"></div>
         {{-- Sisi kiri: identitas sekolah --}}
-        <aside class="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-primary via-primary to-primary-deep p-12 text-white lg:flex">
-            <div class="bg-grid pointer-events-none absolute inset-0"></div>
+        <aside class="bg-night relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex">
+            <div class="bg-buku pointer-events-none absolute inset-0"></div>
+            <div class="pointer-events-none absolute -top-32 -left-24 size-[28rem] rounded-full bg-primary opacity-70 blur-3xl"></div>
+            <div class="pointer-events-none absolute -right-24 -bottom-24 size-96 rounded-full bg-accent/20 blur-3xl"></div>
             {{-- Ikon pendidikan melayang (CSS saja, tanpa library) --}}
             <div class="pointer-events-none absolute inset-0" aria-hidden="true">
                 @foreach ([
-                    ['book-half', 8, 12, 3.2, 0, 9, 'text-accent/40'], ['pencil-fill', 78, 8, 2.2, 1.5, 11, 'text-accent/35'],
+                    ['book-half', 8, 22, 3.2, 0, 9, 'text-accent/40'], ['pencil-fill', 78, 8, 2.2, 1.5, 11, 'text-accent/35'],
                     ['mortarboard-fill', 62, 30, 3.6, 3, 13, 'text-white/20'], ['journal-bookmark', 15, 55, 2.8, 2, 10, 'text-white/20'],
                     ['calculator', 85, 52, 2.4, 4, 12, 'text-accent/30'], ['globe-asia-australia', 45, 72, 3.4, 1, 14, 'text-white/15'],
                     ['lightbulb', 28, 82, 2.4, 5, 9, 'text-accent/35'], ['rulers', 90, 82, 2.6, 2.5, 11, 'text-white/20'],
-                    ['book', 40, 6, 2.2, 6, 10, 'text-white/20'], ['palette', 6, 32, 2, 3.5, 12, 'text-accent/25'],
+                    ['book', 66, 5, 2.2, 6, 10, 'text-white/20'], ['palette', 6, 32, 2, 3.5, 12, 'text-accent/25'],
                 ] as [$ikon, $x, $y, $ukuran, $tunda, $durasi, $warna])
                     <i class="bi bi-{{ $ikon }} login-float absolute {{ $warna }}" style="left: {{ $x }}%; top: {{ $y }}%; font-size: {{ $ukuran }}rem; animation-delay: -{{ $tunda }}s; animation-duration: {{ $durasi }}s"></i>
                 @endforeach
@@ -48,24 +51,31 @@
                 </div>
             </div>
 
-            <figure class="relative max-w-lg">
+            <figure class="relative max-w-lg rounded-3xl bg-white/10 p-8 ring-1 ring-white/15 backdrop-blur-sm">
                 <i class="bi bi-quote text-6xl leading-none text-accent"></i>
                 <blockquote class="font-display text-3xl leading-snug font-bold">{{ $teks }}</blockquote>
-                <figcaption class="mt-4 text-sm font-semibold text-accent">— {{ $penulis }}</figcaption>
+                <figcaption class="mt-5 inline-block rounded-full bg-accent px-4 py-1.5 text-sm font-extrabold text-slate-900">{{ $penulis }}</figcaption>
             </figure>
 
             <p class="relative text-sm text-white/50">&copy; {{ date('Y') }} {{ config('school.name') }}</p>
         </aside>
 
         {{-- Sisi kanan: formulir --}}
-        <main class="flex items-center justify-center px-6 py-12 sm:px-12">
-            <div class="w-full max-w-md">
-                <div class="mb-8 flex items-center gap-3 lg:hidden">
-                    <span class="grid size-12 place-items-center rounded-2xl bg-primary text-2xl text-accent"><i class="bi bi-mortarboard-fill"></i></span>
-                    <p class="font-display text-lg leading-tight font-extrabold text-primary">{{ config('school.name') }}</p>
-                </div>
+        <div class="bg-night relative overflow-hidden px-6 pt-10 pb-20 text-center text-white lg:hidden">
+            <div class="bg-buku pointer-events-none absolute inset-0"></div>
+            <span class="relative mx-auto grid size-16 place-items-center overflow-hidden rounded-2xl bg-accent text-3xl text-slate-900">
+                @if (config('school.logo'))<img src="{{ asset(config('school.logo')) }}" alt="" class="size-full bg-white object-contain p-1">@else<i class="bi bi-mortarboard-fill"></i>@endif
+            </span>
+            <p class="relative mt-3 font-display text-xl leading-tight font-extrabold">{{ config('school.name') }}</p>
+        </div>
 
-                <h1 class="font-display text-3xl font-extrabold">Selamat datang kembali</h1>
+        <main class="flex items-center justify-center px-4 pb-12 sm:px-12 max-lg:items-start lg:py-12">
+            <div class="relative w-full max-w-md max-lg:-mt-12">
+              <div class="overflow-hidden rounded-3xl bg-white shadow-2xl shadow-slate-900/15">
+                <div class="garis-sekolah"></div>
+                <div class="p-6 sm:p-9">
+                <span class="mb-4 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-1.5 text-xs font-extrabold tracking-widest text-slate-900 uppercase"><i class="bi bi-mortarboard-fill"></i> Portal Sekolah</span>
+                <h1 class="text-night font-display text-3xl font-extrabold">Selamat datang kembali</h1>
                 <p class="mt-2 text-slate-500">Masuk untuk mengelola data sekolah, kelas, dan pembelajaran.</p>
 
                 <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5" novalidate>
@@ -101,10 +111,14 @@
                         <input type="checkbox" name="remember" value="1" class="check"> Ingat saya
                     </label>
 
-                    <button type="submit" class="btn btn-primary btn-lg btn-block"><i class="bi bi-box-arrow-in-right"></i> Masuk</button>
+                    <button type="submit" class="btn btn-primary btn-lg btn-block rounded-full shadow-lg"><i class="bi bi-box-arrow-in-right"></i> Masuk</button>
                 </form>
 
-                <a href="{{ url('/') }}" class="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 no-underline hover:text-primary"><i class="bi bi-arrow-left"></i> Kembali ke situs</a>
+                </div>
+              </div>
+              <div class="mt-6 text-center">
+                <a href="{{ url('/') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 no-underline hover:text-primary"><i class="bi bi-arrow-left"></i> Kembali ke situs</a>
+              </div>
             </div>
         </main>
     </div>

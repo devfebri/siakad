@@ -9,7 +9,7 @@
  * latar #f8fafc, teks #0f172a. Judul: Plus Jakarta Sans, isi: Inter.
  * Tema warna dipilih per sekolah (App/Support/Tema): variabel --brand dan --accent* ditimpa di layouts/_tema.blade.php.
  */
-:root {
+:where(:root) {
     --brand: #1e3a8a;
     --accent: #f59e0b;
     --accent-dark: #d97706;
@@ -180,7 +180,53 @@
     .prose-content blockquote { @apply my-4 border-l-4 border-accent bg-accent-soft/50 px-4 py-2 italic; }
 }
 
+/*
+ * Gaya "cerah": warna sekolah pekat + emas terang + krem, supaya kontrasnya kuat.
+ * Warna utama tetap mengikuti tema warna sekolah. Dipakai body.cerah: website tema portal, login, daftar, dan panel.
+ */
+body.cerah {
+    --accent: #ffc524;
+    --accent-dark: #9a6200;
+    --accent-soft: #fff1c2;
+    background: #fbf7ec;
+}
+
+/* ---------------------------------------------------------------- panel (admin, guru, siswa, dst.) */
+@layer components {
+    /* Spanduk judul halaman */
+    .page-hero { @apply relative isolate mb-6 overflow-hidden rounded-3xl p-5 text-white shadow-lift sm:p-6; background-color: color-mix(in srgb, var(--brand) 42%, #020617); }
+    .page-hero .page-title { @apply text-white; }
+    .page-hero .btn-primary { @apply bg-accent text-slate-900 hover:bg-white hover:text-slate-900; }
+    .page-hero > div > span.text-slate-500 { @apply text-white/80; }
+    .page-hero .select, .page-hero .input { @apply text-slate-900; }
+
+    .panel .card { @apply border-slate-900/5; }
+    .panel .card-header { background: linear-gradient(90deg, var(--color-accent-soft), #fff 70%); @apply rounded-t-2xl text-primary-dark; }
+    .panel .table-clean thead th, .panel .dt-container table.dataTable thead th { @apply bg-primary text-white; }
+    .panel .dt-container th.dt-orderable-asc .dt-column-order::after,
+    .panel .dt-container th.dt-orderable-desc .dt-column-order::after { @apply text-white/45; }
+    .panel .dt-container th.dt-ordering-asc .dt-column-order::after,
+    .panel .dt-container th.dt-ordering-desc .dt-column-order::after { @apply text-accent; }
+    .panel .table-clean tbody tr:hover, .panel .dt-container table.dataTable tbody tr:hover { @apply bg-accent-soft/50; }
+    .panel dialog.modal { border-top: 6px solid var(--accent); }
+}
+
+@media print {
+    .page-hero { background: none !important; color: #0f172a; box-shadow: none; padding: 0; }
+    .page-hero .page-title, .page-hero p { color: #0f172a; }
+}
+
 @layer utilities {
+    .bg-night { background-color: color-mix(in srgb, var(--brand) 42%, #020617); }
+    .bg-cream { background-color: #fbf7ec; }
+    .text-night { color: color-mix(in srgb, var(--brand) 42%, #020617); }
+    /* Garis kotak seperti buku tulis, untuk latar gelap. */
+    .bg-buku {
+        background-image: linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+        background-size: 34px 34px;
+    }
+    /* Garis tiga warna: emas, putih, warna sekolah. */
+    .garis-sekolah { height: 5px; background: linear-gradient(90deg, var(--accent) 0 60%, #fff 60% 68%, var(--brand) 68% 100%); }
     .bg-grid {
         background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.12) 1px, transparent 0);
         background-size: 22px 22px;

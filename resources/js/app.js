@@ -39,6 +39,26 @@ Alpine.start();
     items.forEach((el) => observer.observe(el));
 })();
 
+// ---------------------------------------------------------------- angka berjalan saat terlihat: <dd data-count="120">
+const counters = document.querySelectorAll('[data-count]');
+if (counters.length && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const fmt = new Intl.NumberFormat('id-ID');
+    const run = (el) => {
+        const target = Number(el.dataset.count) || 0;
+        const start = performance.now();
+        const step = (now) => {
+            const p = Math.min(1, (now - start) / 1200);
+            el.textContent = fmt.format(Math.round(target * (1 - Math.pow(1 - p, 3))));
+            if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    };
+    const countObserver = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { run(e.target); countObserver.unobserve(e.target); }
+    }), { threshold: 0.4 });
+    counters.forEach((el) => countObserver.observe(el));
+}
+
 const BRAND = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#1e3a8a';
 
 // ---------------------------------------------------------------- konfirmasi: <form data-confirm="pesan">

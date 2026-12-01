@@ -25,7 +25,7 @@
          }" x-init="if (sub) cek()">
 
         <div class="mb-8 text-center">
-            <h1 class="font-display text-3xl font-extrabold text-primary sm:text-4xl">Daftarkan sekolah Anda</h1>
+            <h1 class="text-night font-display text-3xl font-extrabold sm:text-4xl">Daftarkan sekolah Anda</h1>
             <p class="mt-2 text-slate-600">Isi tiga bagian di bawah. Tidak sampai 5 menit.@if ($trial) Anda bisa <strong>mencoba gratis {{ $trial }} hari</strong>.@endif</p>
         </div>
 
@@ -41,8 +41,8 @@
             <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
             {{-- ============ 1. sekolah --}}
-            <section class="card p-6">
-                <h2 class="font-display text-xl font-bold"><span class="mr-2 inline-grid size-8 place-items-center rounded-full bg-primary text-sm text-white">1</span> Data sekolah</h2>
+            <section class="card border-t-4 border-t-accent p-6">
+                <h2 class="font-display text-xl font-bold"><span class="mr-2 inline-grid size-9 place-items-center rounded-xl bg-primary text-sm text-accent">1</span> Data sekolah</h2>
                 <div class="mt-5 grid gap-4 sm:grid-cols-2">
                     <div class="sm:col-span-2"><label class="label" for="nama">Nama sekolah</label><input id="nama" name="nama" value="{{ old('nama') }}" class="input" maxlength="150" required placeholder="Contoh: SMP Negeri 1 Muaro Jambi"></div>
                     <div><label class="label" for="jenjang">Jenjang</label>
@@ -61,8 +61,8 @@
             </section>
 
             {{-- ============ 2. paket --}}
-            <section class="card p-6">
-                <h2 class="font-display text-xl font-bold"><span class="mr-2 inline-grid size-8 place-items-center rounded-full bg-primary text-sm text-white">2</span> Pilih paket</h2>
+            <section class="card border-t-4 border-t-accent p-6">
+                <h2 class="font-display text-xl font-bold"><span class="mr-2 inline-grid size-9 place-items-center rounded-xl bg-primary text-sm text-accent">2</span> Pilih paket</h2>
                 <div class="mt-5 grid gap-3 sm:grid-cols-3">
                     @foreach ($paket as $p)
                         <label class="cursor-pointer rounded-xl border-2 p-4 transition" :class="paket == {{ $p->id }} ? 'border-primary bg-primary-soft' : 'border-slate-200'">
@@ -89,8 +89,8 @@
             </section>
 
             {{-- ============ 3. admin --}}
-            <section class="card p-6">
-                <h2 class="font-display text-xl font-bold"><span class="mr-2 inline-grid size-8 place-items-center rounded-full bg-primary text-sm text-white">3</span> Akun admin sekolah</h2>
+            <section class="card border-t-4 border-t-accent p-6">
+                <h2 class="font-display text-xl font-bold"><span class="mr-2 inline-grid size-9 place-items-center rounded-xl bg-primary text-sm text-accent">3</span> Akun admin sekolah</h2>
                 <p class="mt-1 text-sm text-slate-600">Akun ini yang dipakai mengatur seluruh aplikasi. Kami kirim email untuk memastikan alamatnya benar.</p>
                 <div class="mt-5 grid gap-4 sm:grid-cols-2">
                     <div><label class="label" for="admin_name">Nama Anda</label><input id="admin_name" name="admin_name" value="{{ old('admin_name') }}" class="input" maxlength="100" required autocomplete="name"></div>

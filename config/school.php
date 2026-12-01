@@ -37,8 +37,10 @@ return [
     'tiktok' => null,
 
     // Beranda
-    // Tema tampilan situs publik: 'klasik' (lama) atau 'portal' (baru). Dapat diganti di menu Pengaturan.
-    'tema_depan' => env('SCHOOL_TEMA', 'klasik'),
+    // Tema tampilan situs publik: 'sekolah' (baru, bawaan), 'klasik', 'portal', atau 'modern'. Dapat diganti di menu Pengaturan.
+    'tema_depan' => env('SCHOOL_TEMA', 'sekolah'),
+    // Tautan video profil YouTube (tema 'sekolah'), mis. https://www.youtube.com/watch?v=xxxx
+    'video_profil' => null,
     'hero_judul' => 'Mewujudkan Generasi Cerdas, Berkarakter, dan Berprestasi',
     'hero_deskripsi' => 'Lingkungan belajar yang hangat dan modern untuk mengembangkan potensi setiap siswa.',
     'hero_gambar' => null,

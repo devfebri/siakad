@@ -3,8 +3,9 @@
 @section('title', 'Login Platform')
 
 @section('content')
-    <div class="grid min-h-screen place-items-center bg-gradient-to-br from-primary to-primary-deep px-6 py-12">
-        <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-lift">
+    <div class="bg-night relative grid min-h-screen place-items-center overflow-hidden px-6 py-12">
+        <div class="bg-buku pointer-events-none absolute inset-0"></div>
+        <div class="relative w-full max-w-md overflow-hidden rounded-3xl border-t-8 border-accent bg-white p-8 shadow-2xl">
             <div class="mb-6 flex items-center gap-3">
                 <span class="grid size-12 place-items-center rounded-2xl bg-primary text-2xl text-accent"><i class="bi bi-buildings"></i></span>
                 <div class="leading-tight">
@@ -27,7 +28,7 @@
                     @error('password')<p class="field-error">{{ $message }}</p>@enderror
                 </div>
                 <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-600"><input type="checkbox" name="remember" value="1" class="check"> Ingat saya</label>
-                <button type="submit" class="btn btn-primary btn-lg btn-block"><i class="bi bi-box-arrow-in-right"></i> Masuk</button>
+                <button type="submit" class="btn btn-primary btn-lg btn-block rounded-full"><i class="bi bi-box-arrow-in-right"></i> Masuk</button>
             </form>
         </div>
     </div>

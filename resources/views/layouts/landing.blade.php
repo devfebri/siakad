@@ -9,8 +9,8 @@
     @include('layouts._tema')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen flex-col bg-surface" x-data="{ menu: false }">
-    <header class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/90 backdrop-blur">
+<body class="cerah flex min-h-screen flex-col" x-data="{ menu: false }">
+    <header class="sticky top-0 z-40 bg-white shadow-lg shadow-slate-900/10">
         <div class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
             <a href="{{ route('produk') }}" class="flex items-center gap-3 no-underline">
                 <span class="grid size-10 place-items-center rounded-xl bg-primary text-xl text-accent"><i class="bi bi-mortarboard-fill"></i></span>
@@ -24,11 +24,12 @@
             </nav>
             <a href="{{ route('daftar') }}" class="btn btn-accent ml-auto md:ml-0">Daftar Sekolah</a>
         </div>
+        <div class="garis-sekolah"></div>
     </header>
 
     <main class="flex-1">@yield('content')</main>
 
-    <footer class="border-t border-slate-200 bg-white py-8 text-center text-sm text-slate-500">
+    <footer class="bg-night py-8 text-center text-sm text-white/70">
         &copy; {{ date('Y') }} {{ $produk }}. Semua hak dilindungi.
     </footer>
 

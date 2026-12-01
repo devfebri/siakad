@@ -11,7 +11,7 @@
     @include('layouts._tema')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen">
+<body class="cerah min-h-screen">
     @yield('content')
 
     @if (Session::has('alert.config'))

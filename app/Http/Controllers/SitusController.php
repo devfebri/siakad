@@ -11,32 +11,72 @@ use App\Mapel;
 use App\Pengaturan;
 use App\Pengumuman;
 use App\ProgramUnggulan;
+use App\Kelas;
 use App\Siswa;
+use App\Support\Akademik;
 use App\Support\Ppdb;
 use App\Testimoni;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 /** Situs publik: beranda, profil, akademik, berita, pengumuman, agenda, galeri, kontak. */
 class SitusController extends Controller
 {
     public function beranda(): View
     {
-        return view(['portal' => 'public.beranda-portal', 'modern' => 'public.beranda-modern'][config('school.tema_depan')] ?? 'public.beranda', [
+        $tema = config('school.tema_depan');
+        $sekolah = $tema === 'sekolah';
+
+        $data = [
             'stat' => [
                 'siswa' => Siswa::count(),
                 'guru' => Guru::count(),
                 'prestasi' => (int) config('school.stat_prestasi'),
                 'alumni' => (int) config('school.stat_alumni'),
             ],
-            'program' => ProgramUnggulan::where('aktif', true)->orderBy('urutan')->orderBy('id')->limit(4)->get(),
-            'berita' => Berita::with('kategori')->latest('id')->limit(3)->get(),
+            'program' => ProgramUnggulan::where('aktif', true)->orderBy('urutan')->orderBy('id')->limit($sekolah ? 12 : 4)->get(),
+            'berita' => Berita::with('kategori')->latest('id')->limit($sekolah ? 6 : 3)->get(),
             'galeri' => Gallery::latest('id')->limit(8)->get(),
             'testimoni' => Testimoni::where('aktif', true)->orderBy('urutan')->orderBy('id')->limit(6)->get(),
-            'pengumuman' => Pengumuman::latest('pengumuman_id')->limit(3)->get(),
+            'pengumuman' => Pengumuman::latest('pengumuman_id')->limit($sekolah ? 4 : 3)->get(),
             'ppdb' => Ppdb::status(),
-        ]);
+        ];
+
+        if ($sekolah) {
+            $taId = Akademik::aktif()['tahun_ajaran_id'];
+            $data['stat']['rombel'] = Kelas::when($taId, fn ($q) => $q->where('tahun_ajaran_id', $taId))->count();
+            $data['stat']['program'] = ProgramUnggulan::where('aktif', true)->count();
+            $data['agenda'] = $this->agendaMendatang();
+            $data['visiMisi'] = Pengaturan::where('slot', 2)->first();
+        }
+
+        return view([
+            'portal' => 'public.beranda-portal',
+            'modern' => 'public.beranda-modern',
+            'sekolah' => 'public.beranda-sekolah',
+        ][$tema] ?? 'public.beranda', $data);
+    }
+
+    /**
+     * Agenda terdekat mulai hari ini. agenda_mulai berupa teks bebas, jadi tanggal dibaca di PHP;
+     * bila tidak terbaca dipakai agenda_tanggal. Bila tidak ada agenda mendatang, tampilkan 4 terbaru.
+     */
+    private function agendaMendatang(): \Illuminate\Support\Collection
+    {
+        $semua = Agenda::latest('agenda_id')->limit(40)->get()->each(function (Agenda $a) {
+            try {
+                $a->tgl_mulai = filled($a->agenda_mulai) ? Carbon::parse($a->agenda_mulai) : null;
+            } catch (\Throwable) {
+                $a->tgl_mulai = null;
+            }
+            $a->tgl_mulai ??= $a->agenda_tanggal ? Carbon::parse($a->agenda_tanggal) : null;
+        });
+
+        $mendatang = $semua->filter(fn ($a) => $a->tgl_mulai && $a->tgl_mulai->gte(today()))->sortBy('tgl_mulai')->take(4)->values();
+
+        return $mendatang->isNotEmpty() ? $mendatang : $semua->take(4)->values();
     }
 
     public function profil(): View

@@ -23,8 +23,8 @@
         'tiktok' => config('school.tiktok'),
     ]);
 @endphp
-<header class="sticky top-0 z-40 shadow-sm">
-    <div class="hidden bg-primary-deep text-xs text-white/80 md:block">
+<header class="sticky top-0 z-40 shadow-lg shadow-slate-900/10">
+    <div class="bg-night hidden text-xs text-white/85 md:block">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
             <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
                 @if (config('school.telepon'))<span><i class="bi bi-telephone-fill mr-1 text-accent"></i>{{ config('school.telepon') }}</span>@endif
@@ -65,9 +65,9 @@
                     @php $aktif = request()->is(...$match); @endphp
                     <a href="{{ $url }}" @if ($aktif) aria-current="page" @endif
                        @class([
-                           'border-b-2 px-3.5 py-2 text-sm font-semibold no-underline transition',
-                           'border-accent text-primary' => $aktif,
-                           'border-transparent text-slate-700 hover:border-accent/60 hover:text-primary' => ! $aktif,
+                           'rounded-full px-3.5 py-2 text-sm font-bold no-underline transition',
+                           'bg-primary text-white shadow-sm hover:text-white' => $aktif,
+                           'text-slate-700 hover:bg-accent-soft hover:text-primary' => ! $aktif,
                        ])>{{ $label }}</a>
                 @endforeach
             </nav>
@@ -88,4 +88,5 @@
             <a href="{{ auth()->check() ? auth()->user()->dashboardUrl() : route('login') }}" class="mt-1 block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-500 no-underline">{{ auth()->check() ? 'Dashboard' : 'Masuk' }}</a>
         </nav>
     </div>
+    <div class="garis-sekolah"></div>
 </header>

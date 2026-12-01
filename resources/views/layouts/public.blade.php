@@ -16,16 +16,17 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="flex min-h-screen flex-col bg-surface" x-data="{ menu: false }" @keydown.escape.window="menu = false">
+<body @class(['flex min-h-screen flex-col bg-surface', 'cerah' => config('school.tema_depan') === 'portal']) x-data="{ menu: false }" @keydown.escape.window="menu = false">
     <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Lewati ke konten</a>
 
-    @include(config('school.tema_depan') === 'portal' ? 'layouts.public._navbar-portal' : 'layouts.public._navbar')
+    @php $temaDepan = ['portal' => '-portal', 'sekolah' => '-sekolah'][config('school.tema_depan')] ?? ''; @endphp
+    @include('layouts.public._navbar'.$temaDepan)
 
     <main id="konten" class="flex-1">
         @yield('content')
     </main>
 
-    @include(config('school.tema_depan') === 'portal' ? 'layouts.public._footer-portal' : 'layouts.public._footer')
+    @include('layouts.public._footer'.$temaDepan)
 
     @if (\App\Support\AksesSekolah::modul('konsultasi_online'))
         @include('chat._widget')

@@ -2,7 +2,7 @@
     $role = auth()->user()->panel;
     $namaDepan = \Illuminate\Support\Str::of(auth()->user()->name)->explode(' ')->first();
 @endphp
-<header class="print:hidden sticky top-0 z-30 border-b border-slate-200/70 bg-surface/85 backdrop-blur">
+<header class="print:hidden sticky top-0 z-30 bg-white shadow-md shadow-slate-900/5">
     <div class="flex items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <button type="button" class="btn btn-outline btn-sm lg:hidden" @click="sidebar = true" aria-label="Buka menu" aria-controls="appSidebar">
             <i class="bi bi-list text-lg"></i>
@@ -87,6 +87,7 @@
             </div>
         </div>
     </div>
+    <div class="garis-sekolah"></div>
 </header>
 
 <script>

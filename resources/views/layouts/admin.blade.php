@@ -12,7 +12,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="min-h-screen" x-data="{ sidebar: false }" @keydown.escape.window="sidebar = false">
+<body class="cerah panel min-h-screen" x-data="{ sidebar: false }" @keydown.escape.window="sidebar = false">
     @if (session(\App\Http\Controllers\ImpersonasiController::SESI))
         <div class="fixed inset-x-0 top-0 z-[60] flex flex-wrap items-center justify-center gap-3 bg-amber-500 px-4 py-1.5 text-sm font-semibold text-ink print:hidden">
             <span><i class="bi bi-person-badge"></i> Mode Super Admin: Anda login sebagai {{ auth()->user()->name }}. Semua tindakan tercatat.</span>

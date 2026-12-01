@@ -44,10 +44,11 @@ return [
         'label' => 'Beranda & Sambutan',
         'icon' => 'house-heart',
         'fields' => [
-            'tema_depan' => ['label' => 'Tema Tampilan Website', 'type' => 'select', 'options' => ['klasik' => 'Klasik (tampilan lama)', 'portal' => 'Portal (gaya sekolah SMK: slider, berita, mitra)', 'modern' => 'Modern (hero membulat, kartu bento, berita unggulan)'], 'rules' => ['required', 'in:klasik,portal,modern'], 'config' => 'school.tema_depan', 'hint' => 'Bisa diganti kapan saja tanpa kehilangan data.'],
+            'tema_depan' => ['label' => 'Tema Tampilan Website', 'type' => 'select', 'options' => ['sekolah' => 'Sekolah (baru: menu lengkap, visi misi, agenda, aplikasi sekolah)', 'klasik' => 'Klasik (tampilan lama)', 'portal' => 'Portal (gaya sekolah SMK: slider, berita, mitra)', 'modern' => 'Modern (hero membulat, kartu bento, berita unggulan)'], 'rules' => ['required', 'in:sekolah,klasik,portal,modern'], 'config' => 'school.tema_depan', 'hint' => 'Bisa diganti kapan saja tanpa kehilangan data.'],
             'hero_judul' => ['label' => 'Judul Utama (Slogan/Visi)', 'type' => 'text', 'rules' => ['required', 'string', 'max:160']],
             'hero_deskripsi' => ['label' => 'Deskripsi Singkat', 'type' => 'textarea', 'rules' => ['nullable', 'string', 'max:400']],
             'hero_gambar' => ['label' => 'Foto Utama (Hero)', 'type' => 'image', 'rules' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'], 'hint' => 'Foto siswa/sekolah, rasio mendekati persegi atau 4:5. Maks. 2 MB.'],
+            'video_profil' => ['label' => 'Video Profil (YouTube)', 'type' => 'url', 'rules' => ['nullable', 'url', 'max:200'], 'hint' => 'Tautan video YouTube untuk bagian "Kenali Lebih Dekat" di tema Sekolah.'],
             'kepsek_nama' => ['label' => 'Nama Kepala Sekolah', 'type' => 'text', 'rules' => ['nullable', 'string', 'max:120']],
             'kepsek_jabatan' => ['label' => 'Jabatan', 'type' => 'text', 'rules' => ['nullable', 'string', 'max:80']],
             'kepsek_foto' => ['label' => 'Foto Kepala Sekolah', 'type' => 'image', 'rules' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048']],

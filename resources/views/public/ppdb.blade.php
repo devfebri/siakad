@@ -51,7 +51,7 @@
             @else
                 <form method="POST" action="{{ route('ppdb.store') }}" enctype="multipart/form-data" class="card" novalidate>
                     @csrf
-                    <div class="card-header"><span><i class="bi bi-pencil-square text-accent-dark"></i> Formulir Pendaftaran</span></div>
+                    <div class="bg-primary flex items-center gap-3 rounded-t-2xl px-5 py-4 text-white sm:px-6"><i class="bi bi-pencil-square text-2xl text-accent"></i><span class="font-display text-lg font-extrabold">Formulir Pendaftaran</span></div>
 
                     @if ($errors->any())
                         <div class="mx-5 mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">Mohon periksa kembali isian yang ditandai merah.</div>
@@ -63,7 +63,7 @@
                             $err = fn ($name) => $errors->first($name);
                         @endphp
                         <fieldset class="grid gap-4 sm:grid-cols-2">
-                            <legend class="mb-3 font-display font-bold text-primary">1. Data Calon Siswa</legend>
+                            <legend class="mb-4 flex w-full items-center gap-3 border-b-2 border-accent/50 pb-3 font-display text-lg font-extrabold text-primary"><span class="grid size-9 place-items-center rounded-xl bg-primary text-sm text-accent">1</span> Data Calon Siswa</legend>
                             <div class="sm:col-span-2"><label for="nama" class="label">Nama lengkap</label><input id="nama" name="nama" value="{{ $f('nama') }}" maxlength="120" required class="input @error('nama') is-invalid @enderror">@error('nama')<p class="field-error">{{ $message }}</p>@enderror</div>
                             <div><label for="jenis_kelamin" class="label">Jenis kelamin</label>
                                 <select id="jenis_kelamin" name="jenis_kelamin" required class="select @error('jenis_kelamin') is-invalid @enderror"><option value="">- pilih -</option>@foreach (['Laki-Laki', 'Perempuan'] as $jk)<option value="{{ $jk }}" @selected($f('jenis_kelamin') === $jk)>{{ $jk }}</option>@endforeach</select>@error('jenis_kelamin')<p class="field-error">{{ $message }}</p>@enderror</div>
@@ -77,7 +77,7 @@
                         </fieldset>
 
                         <fieldset class="grid gap-4 sm:grid-cols-2">
-                            <legend class="mb-3 font-display font-bold text-primary">2. Data Akademik</legend>
+                            <legend class="mb-4 flex w-full items-center gap-3 border-b-2 border-accent/50 pb-3 font-display text-lg font-extrabold text-primary"><span class="grid size-9 place-items-center rounded-xl bg-primary text-sm text-accent">2</span> Data Akademik</legend>
                             <div class="sm:col-span-2"><label for="asal_sekolah" class="label">Asal sekolah</label><input id="asal_sekolah" name="asal_sekolah" value="{{ $f('asal_sekolah') }}" maxlength="120" required class="input @error('asal_sekolah') is-invalid @enderror">@error('asal_sekolah')<p class="field-error">{{ $message }}</p>@enderror</div>
                             <div><label for="jalur" class="label">Jalur pendaftaran</label>
                                 <select id="jalur" name="jalur" required class="select @error('jalur') is-invalid @enderror"><option value="">- pilih -</option>@foreach ($jalur as $j)<option value="{{ $j }}" @selected($f('jalur') === $j)>{{ $j }}</option>@endforeach</select>@error('jalur')<p class="field-error">{{ $message }}</p>@enderror</div>
@@ -88,7 +88,7 @@
                         </fieldset>
 
                         <fieldset class="grid gap-4 sm:grid-cols-2">
-                            <legend class="mb-3 font-display font-bold text-primary">3. Orang Tua / Wali</legend>
+                            <legend class="mb-4 flex w-full items-center gap-3 border-b-2 border-accent/50 pb-3 font-display text-lg font-extrabold text-primary"><span class="grid size-9 place-items-center rounded-xl bg-primary text-sm text-accent">3</span> Orang Tua / Wali</legend>
                             <div class="sm:col-span-2"><label for="nama_ortu" class="label">Nama orang tua/wali</label><input id="nama_ortu" name="nama_ortu" value="{{ $f('nama_ortu') }}" maxlength="120" required class="input @error('nama_ortu') is-invalid @enderror">@error('nama_ortu')<p class="field-error">{{ $message }}</p>@enderror</div>
                             <div><label for="telepon" class="label">Telepon / WhatsApp</label><input id="telepon" name="telepon" value="{{ $f('telepon') }}" inputmode="tel" maxlength="20" required class="input @error('telepon') is-invalid @enderror">@error('telepon')<p class="field-error">{{ $message }}</p>@enderror</div>
                             <div><label for="email" class="label">Email <span class="font-normal text-slate-400">(opsional)</span></label><input id="email" type="email" name="email" value="{{ $f('email') }}" maxlength="150" class="input @error('email') is-invalid @enderror">@error('email')<p class="field-error">{{ $message }}</p>@enderror</div>
