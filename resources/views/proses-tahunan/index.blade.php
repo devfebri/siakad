@@ -3,6 +3,7 @@
 @section('title', 'Proses Tahunan')
 
 @section('content')
+    @include('penjadwalan._tab')
     <x-admin.page-header title="Proses Tahunan" subtitle="Buka tahun ajaran baru, proses kenaikan dan kelulusan, lalu aktifkan. Selama masih draf, semuanya bisa dibatalkan." />
 
     {{-- Setelah setiap aksi, hanya wilayah ini yang dimuat ulang lewat jQuery AJAX (lihat refreshRegion di crud.js). --}}
@@ -15,7 +16,7 @@
             <div class="space-y-3 p-5">
                 <div><label class="label" for="pt_nama">Tahun ajaran baru</label><input id="pt_nama" name="nama" class="input" maxlength="9" placeholder="{{ (int) substr($aktif->nama, 0, 4) + 1 }}/{{ (int) substr($aktif->nama, 0, 4) + 2 }}" required></div>
                 <label class="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" name="salin_wali" value="1" class="check"> Salin wali kelas ke rombel baru</label>
-                <label class="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" name="salin_jadwal" value="1" class="check"> Salin jadwal pelajaran semester terakhir ke semester Ganjil</label>
+                <label class="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" name="salin_jadwal" value="1" class="check"> Salin bahan penjadwalan (kurikulum, jam pelajaran, tugas mengajar, dan draf jadwal) ke semester Ganjil</label>
                 <p class="text-xs text-slate-500">Rombel tahun ajaran aktif disalin (tanpa anggota). Tahun ajaran baru berstatus <strong>Draf</strong> dan baru berlaku setelah diaktifkan di halaman ini.</p>
             </div>
             <div class="flex justify-end border-t border-slate-100 px-5 py-3"><button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-calendar-plus"></i> Buka tahun ajaran</button></div>
@@ -30,6 +31,8 @@
             <form data-ajax-form data-method="DELETE" action="{{ route('admin/proses-tahunan.batal-semua') }}"><button type="submit" class="btn btn-outline btn-sm"><i class="bi bi-arrow-counterclockwise"></i> Batalkan semua proses</button></form>
             <form data-ajax-form data-method="DELETE" action="{{ route('admin/proses-tahunan.batal-tahun') }}"><button type="submit" class="btn btn-soft btn-sm"><i class="bi bi-trash"></i> Batalkan tahun ajaran draf</button></form>
         </div>
+
+        <p class="mb-6 rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-900"><i class="bi bi-info-circle"></i> Setelah kenaikan siswa, lanjutkan ke <a href="{{ route('admin/persiapan-tahun') }}">langkah berikutnya</a> (kurikulum, tugas mengajar, jam, jadwal) sebelum atau sesudah mengaktifkan tahun ajaran baru.</p>
 
         @foreach ($rombel as $r)
             @php $k = $r['kelas']; @endphp

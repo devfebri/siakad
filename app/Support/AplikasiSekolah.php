@@ -19,6 +19,8 @@ class AplikasiSekolah
 
         $bawaan = array_filter([
             ['Portal SIAKAD', 'Masuk untuk guru, siswa, orang tua, dan staf.', 'grid-1x2-fill', auth()->check() ? auth()->user()->dashboardUrl() : route('login')],
+            // Tautan langsung: pengunjung yang belum masuk diarahkan ke halaman login oleh Ruang Hadir.
+            RuangHadir::tersedia() ? ['Ruang Hadir', 'Presensi kehadiran harian.', 'qr-code-scan', RuangHadir::url()] : null,
             $ppdb ? ['PPDB Online', 'Pendaftaran peserta didik baru secara daring.', 'person-plus-fill', route('ppdb')] : null,
             $ppdb ? ['Cek Status PPDB', 'Pantau hasil seleksi pendaftaran.', 'search', route('ppdb.cek')] : null,
             Integrasi::alamatElearning() ? ['E-Learning', 'Materi, tugas, dan ujian daring.', 'laptop', route('elearning.buka')] : null,

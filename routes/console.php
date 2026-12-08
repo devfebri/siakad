@@ -27,5 +27,8 @@ Schedule::command('domain:periksa')->hourly();
 // Pengingat jatuh tempo dan tunggakan tagihan lewat WhatsApp (hanya sekolah yang menyalakannya).
 Schedule::command('wa:tagihan-pengingat')->dailyAt('08:30');
 
+// Notifikasi alpa dari baris yang ditulis Ruang Hadir langsung ke database (observer SIAKAD tidak terpicu).
+Schedule::command('absensi:kabari-ruang-hadir')->everyTenMinutes()->withoutOverlapping();
+
 // Pengingat langganan berakhir (H-30, H-7, H-1) ke admin sekolah.
 Schedule::command('langganan:pengingat')->dailyAt('08:00');

@@ -150,7 +150,7 @@ class DashboardController extends Controller
 
         $periode = Akademik::aktif();
         $query = Jadwal::with(['kelas:id,nama_kelas', 'mapel:id,mapel_nama', 'guru:id,nama_guru'])
-            ->where('hari', $hari)->where('semester_id', $periode['semester_id'] ?? 0)
+            ->where('hari', $hari)->where('semester_id', $periode['semester_id'] ?? 0)->berlakuSekarang()
             ->orderBy('jam_mulai');
 
         if ($saring) {

@@ -57,7 +57,7 @@
                             <template x-for="(s, i) in siswa" :key="s.id">
                                 <tr>
                                     <td x-text="i + 1"></td>
-                                    <td><span class="block font-semibold" x-text="s.nama"></span><span class="text-xs text-slate-500" x-text="s.nisn"></span></td>
+                                    <td><span class="block font-semibold" x-text="s.nama"></span><span class="text-xs text-slate-500" x-text="s.nisn"></span> <x-admin.label-ruang-hadir x-show="s.sumber === 'ruang_hadir'" class="ml-1" /></td>
                                     <td>
                                         <div class="inline-flex gap-1" role="radiogroup" :aria-label="'Status ' + s.nama">
                                             @foreach ($status as $kode => $info)
@@ -93,7 +93,7 @@
                             <template x-for="(r, i) in rekap?.baris ?? []" :key="r.id">
                                 <tr>
                                     <td x-text="i + 1"></td>
-                                    <td><span class="block font-semibold" x-text="r.nama"></span><span class="text-xs text-slate-500" x-text="r.nisn"></span></td>
+                                    <td><span class="block font-semibold" x-text="r.nama"></span><span class="text-xs text-slate-500" x-text="r.nisn"></span> <x-admin.label-ruang-hadir x-show="r.ruang_hadir > 0" class="ml-1"><span x-text="r.ruang_hadir + ' hari via Ruang Hadir'"></span></x-admin.label-ruang-hadir></td>
                                     <td class="text-center" x-text="r.hadir"></td><td class="text-center" x-text="r.izin"></td><td class="text-center" x-text="r.sakit"></td><td class="text-center font-semibold" :class="r.alpa > 0 ? 'text-red-600' : ''" x-text="r.alpa"></td>
                                     <td class="text-right"><span class="badge" :class="r.persen === null ? 'badge-muted' : (r.persen >= 90 ? 'badge-success' : (r.persen >= 75 ? 'badge-warning' : 'badge-danger'))" x-text="r.persen === null ? '-' : r.persen + '%'"></span></td>
                                 </tr>
@@ -135,7 +135,7 @@
                 this.menyimpan = true;
                 try {
                     const j = await this.panggil(cfg.simpanUrl, { method: 'POST', body: JSON.stringify({ kelas_id: this.kelas, tanggal: this.tanggal, items: this.siswa.map(s => ({ siswa_id: s.id, status: s.status, keterangan: s.status === 'hadir' ? null : s.keterangan })) }) });
-                    window.toast(j.message); this.sudahTercatat = true;
+                    window.toast(j.message); await this.muat(); // label sumber mengikuti data tersimpan
                 } catch (e) { window.toast(e.message, 'error'); } finally { this.menyimpan = false; }
             },
             async muatRekap() {

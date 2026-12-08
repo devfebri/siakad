@@ -42,6 +42,7 @@ class AbsensiController extends Controller
                 'nama' => $s->nama_siswa,
                 'status' => $tercatat[$s->id]->status ?? 'hadir',
                 'keterangan' => $tercatat[$s->id]->keterangan ?? '',
+                'sumber' => $tercatat->get($s->id)?->sumber,
             ]);
 
         return response()->json(['siswa' => $siswa, 'sudah_tercatat' => $tercatat->isNotEmpty()]);
@@ -69,7 +70,14 @@ class AbsensiController extends Controller
             foreach ($items as $i) {
                 // whereDate: kolom tanggal bisa tersimpan dengan jam 00:00:00 di sebagian database.
                 $absen = Absensi::where('siswa_id', $i['siswa_id'])->whereDate('tanggal', $data['tanggal'])->first() ?? new Absensi(['siswa_id' => $i['siswa_id'], 'tanggal' => $data['tanggal']]);
-                $absen->fill(['kelas_id' => $data['kelas_id'], 'status' => $i['status'], 'keterangan' => $i['keterangan'] ?? null, 'dicatat_oleh' => auth()->id()])->save();
+
+                // Seluruh kelas dikirim sekaligus: baris Ruang Hadir yang tidak dikoreksi dibiarkan apa adanya.
+                if ($absen->sumber === Absensi::SUMBER_RUANG_HADIR && $absen->exists && $absen->samaDenganIsian($i['status'], $i['keterangan'] ?? null)) {
+                    continue;
+                }
+
+                // Input dari SIAKAD selalu menang: baris menjadi "manual" dan tidak boleh ditimpa Ruang Hadir.
+                $absen->fill(['kelas_id' => $data['kelas_id'], 'status' => $i['status'], 'keterangan' => $i['keterangan'] ?? null, 'dicatat_oleh' => auth()->id(), 'sumber' => Absensi::SUMBER_MANUAL])->save();
             }
         });
 
@@ -92,7 +100,9 @@ class AbsensiController extends Controller
 
         $baris = Siswa::where('kelas_id', $data['kelas_id'])->orderBy('nama_siswa')->get(['id', 'nisn', 'nama_siswa'])
             ->map(function (Siswa $s) use ($perSiswa) {
-                return ['id' => $s->id, 'nama' => $s->nama_siswa, 'nisn' => $s->nisn] + self::hitung($perSiswa[$s->id] ?? collect());
+                $data = $perSiswa[$s->id] ?? collect();
+
+                return ['id' => $s->id, 'nama' => $s->nama_siswa, 'nisn' => $s->nisn, 'ruang_hadir' => $data->where('sumber', Absensi::SUMBER_RUANG_HADIR)->count()] + self::hitung($data);
             });
 
         return response()->json(['bulan' => $awal->translatedFormat('F Y'), 'baris' => $baris]);
@@ -129,6 +139,7 @@ class AbsensiController extends Controller
                 'status' => Absensi::STATUS[$a->status]['label'] ?? $a->status,
                 'badge' => Absensi::STATUS[$a->status]['badge'] ?? 'muted',
                 'keterangan' => $a->keterangan,
+                'sumber' => $a->sumber,
             ])->values(),
         ]);
     }

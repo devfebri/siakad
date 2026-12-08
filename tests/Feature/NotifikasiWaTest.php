@@ -446,7 +446,7 @@ class NotifikasiWaTest extends TestCase
         $this->assertSame('TOKEN-RAHASIA-FONNTE-7777', $pg->token);
         $this->assertStringNotContainsString('RAHASIA', (string) \DB::table('pengaturan_wa_sekolah')->value('token'));
         $this->assertSame('6281122223333', $pg->nomor_admin);
-        $this->assertSame(['alpa' => true, 'tagihan_terbit' => false, 'jatuh_tempo' => false, 'tunggakan' => false, 'pembayaran_diterima' => true, 'ppdb' => false, 'langganan' => false], $pg->event_aktif);
+        $this->assertSame(['alpa' => true, 'jadwal_berubah' => false, 'tagihan_terbit' => false, 'jatuh_tempo' => false, 'tunggakan' => false, 'pembayaran_diterima' => true, 'ppdb' => false, 'langganan' => false], $pg->event_aktif);
         $this->assertArrayNotHasKey('token', $pg->toArray());
 
         $halaman = $this->get('/admin/wa')->assertOk()->assertSee('WhatsApp menyala');

@@ -57,21 +57,11 @@ class ProsesTahunan
                 ]);
             }
 
-            $jadwal = 0;
-            if ($salinJadwal) {
-                // jadwal semester terakhir yang punya jadwal menjadi jadwal semester Ganjil tahun baru
-                $terakhir = Semester::where('tahun_ajaran_id', $asal->id)->orderByDesc('mulai')->get()->first(fn (Semester $s) => Jadwal::where('semester_id', $s->id)->exists());
-                $ganjil = $baru->semester->firstWhere('jenis', 'Ganjil');
-                foreach ($terakhir ? Jadwal::where('semester_id', $terakhir->id)->get() : [] as $j) {
-                    if (isset($peta[$j->kelas_id])) {
-                        Jadwal::create(['kelas_id' => $peta[$j->kelas_id]->id, 'mapel_id' => $j->mapel_id, 'guru_id' => $j->guru_id, 'hari' => $j->hari,
-                            'jam_mulai' => $j->jam_mulai, 'jam_selesai' => $j->jam_selesai, 'ruang' => $j->ruang, 'semester_id' => $ganjil->id]);
-                        $jadwal++;
-                    }
-                }
-            }
+            // Yang disalin adalah bahan penjadwalan (kurikulum, jam pelajaran, tugas mengajar, draf) ke semester Ganjil tahun baru.
+            // Jadwal baru berlaku setelah drafnya diperiksa dan diterbitkan di menu Susun Jadwal.
+            $salinan = $salinJadwal ? SalinPenjadwalan::salin($asal, $baru->load('semester'), $peta) : ['tugas' => 0, 'draf' => 0];
 
-            LogAktivitas::catat('tahun.buka', "Tahun ajaran baru {$nama} dibuka (draf) dari {$asal->nama}: ".count($peta)." rombel, {$jadwal} jadwal disalin.", null, ['dari' => $asal->nama, 'rombel' => count($peta), 'jadwal' => $jadwal]);
+            LogAktivitas::catat('tahun.buka', "Tahun ajaran baru {$nama} dibuka (draf) dari {$asal->nama}: ".count($peta)." rombel, {$salinan['tugas']} tugas mengajar dan {$salinan['draf']} blok jadwal disalin sebagai draf.", null, ['dari' => $asal->nama, 'rombel' => count($peta), 'tugas' => $salinan['tugas'], 'jadwal' => $salinan['draf']]);
 
             return $baru;
         });

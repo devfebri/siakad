@@ -50,9 +50,9 @@ class Sumber
                 'peta' => fn (Mapel $m) => ['id' => $m->id, 'nama' => $m->mapel_nama, 'updated_at' => $waktu($m->updated_at)],
             ],
             'guru' => [
-                'model' => Guru::class, 'with' => ['user:id,username,email,aktif'], 'filter' => ['mapel_id' => 'mapel_id'],
+                'model' => Guru::class, 'with' => ['user:id,username,email,aktif', 'daftarMapel:id,guru_id,mapel_id'], 'filter' => ['mapel_id' => 'mapel_id'],
                 'peta' => fn (Guru $m) => [
-                    'id' => $m->id, 'nip' => $m->nip_guru, 'nama' => $m->nama_guru, 'jenis_kelamin' => $m->jenis_kelamin, 'mapel_id' => $m->mapel_id,
+                    'id' => $m->id, 'nip' => $m->nip_guru, 'nama' => $m->nama_guru, 'jenis_kelamin' => $m->jenis_kelamin, 'mapel_id' => $m->mapel_id, 'mapel_ids' => $m->daftarMapel->pluck('mapel_id')->sort()->values()->all(),
                     'no_hp' => $m->no_hp, 'tanggal_lahir' => $tanggal($m->tanggal_lahir), 'user_id' => $m->user_id,
                     'username' => $m->user?->username, 'email' => $m->user?->email, 'aktif' => $m->user ? (bool) $m->user->aktif : null,
                     'updated_at' => $waktu($m->updated_at),
@@ -69,10 +69,17 @@ class Sumber
             ],
             'jadwal' => [
                 'model' => Jadwal::class, 'with' => [], 'filter' => ['rombel_id' => 'kelas_id', 'guru_id' => 'guru_id', 'mapel_id' => 'mapel_id', 'semester_id' => 'semester_id'],
+                // Bawaan: hanya yang berlaku hari ini. ?tanggal=Y-m-d untuk tanggal lain, ?semua=1 untuk seluruh riwayat.
+                'scope' => function ($query, $request) {
+                    if (! $request->boolean('semua')) {
+                        $query->berlakuPada($request->filled('tanggal') ? $request->query('tanggal') : today());
+                    }
+                },
                 'peta' => fn (Jadwal $m) => [
                     'id' => $m->id, 'rombel_id' => $m->kelas_id, 'mapel_id' => $m->mapel_id, 'guru_id' => $m->guru_id, 'semester_id' => $m->semester_id,
                     'hari' => (int) $m->hari, 'hari_nama' => Jadwal::HARI[$m->hari] ?? null, 'jam_mulai' => substr((string) $m->jam_mulai, 0, 5),
-                    'jam_selesai' => substr((string) $m->jam_selesai, 0, 5), 'ruang' => $m->ruang, 'updated_at' => $waktu($m->updated_at),
+                    'jam_selesai' => substr((string) $m->jam_selesai, 0, 5), 'ruang' => $m->ruang,
+                    'berlaku_mulai' => $tanggal($m->berlaku_mulai), 'berlaku_sampai' => $tanggal($m->berlaku_sampai), 'updated_at' => $waktu($m->updated_at),
                 ],
             ],
         ];

@@ -8,6 +8,7 @@ use App\Jadwal;
 use App\Kelas;
 use App\Mapel;
 use App\Support\Akademik;
+use App\Support\CekBentrokJadwal;
 use App\Support\Periode;
 use App\Support\DataTableResponse;
 use Illuminate\Contracts\View\View;
@@ -83,9 +84,12 @@ class JadwalController extends Controller
 
         $perHari = [];
         foreach (Jadwal::HARI as $no => $nama) {
-            $perHari[$no] = ['nama' => $nama, 'items' => []];
+            if ($no <= 6 || in_array($no, \App\Support\PengaturanAkademik::hariSekolah(), true)) { // Minggu hanya tampil bila sekolah memakainya
+                $perHari[$no] = ['nama' => $nama, 'items' => []];
+            }
         }
         foreach ($query->get() as $j) {
+            $perHari[$j->hari] ??= ['nama' => Jadwal::HARI[$j->hari], 'items' => []];
             $perHari[$j->hari]['items'][] = [
                 'id' => $j->id,
                 'mulai' => $j->mulai,
@@ -103,7 +107,16 @@ class JadwalController extends Controller
     /** Halaman jadwal untuk guru (mengajar) dan siswa (kelas). */
     public function saya(): View
     {
-        return view('jadwal.saya', ['akademik' => Akademik::aktif()]);
+        $guru = auth()->user()->panel === 'guru' ? auth()->user()->guru : null;
+        $tugas = collect();
+
+        if ($guru && ($semesterId = Akademik::aktif()['semester_id'])) {
+            $aktif = collect(\App\Support\TugasMengajarService::peta(\App\Semester::find($semesterId))['sel'])->map(fn ($s) => $s['r'].'-'.$s['m'])->flip();
+            $tugas = \App\TugasMengajar::where('semester_id', $semesterId)->where('guru_id', $guru->id)->with(['mapel:id,mapel_nama', 'rombel:id,nama_kelas'])->get()
+                ->filter(fn ($t) => $aktif->has($t->rombel_id.'-'.$t->mapel_id))->sortBy(fn ($t) => $t->mapel?->mapel_nama.$t->rombel?->nama_kelas)->values();
+        }
+
+        return view('jadwal.saya', ['akademik' => Akademik::aktif(), 'tugas' => $tugas, 'totalJp' => (int) $tugas->sum('jp_per_minggu')]);
     }
 
     public function store(Request $request): JsonResponse
@@ -141,7 +154,7 @@ class JadwalController extends Controller
             'kelas_id' => ['required', 'integer', SekolahAktif::ada('rombel')],
             'mapel_id' => ['required', 'integer', SekolahAktif::ada('mapel')],
             'guru_id' => ['nullable', 'integer', SekolahAktif::ada('guru')],
-            'hari' => ['required', 'integer', 'between:1,6'],
+            'hari' => ['required', 'integer', 'between:1,7'],
             'jam_mulai' => ['required', 'date_format:H:i'],
             'jam_selesai' => ['required', 'date_format:H:i', 'after:jam_mulai'],
             'ruang' => ['nullable', 'string', 'max:40'],
@@ -162,24 +175,12 @@ class JadwalController extends Controller
     /** Satu kelas atau satu guru tidak boleh punya dua pelajaran yang jamnya bertumpuk di hari yang sama. */
     private function pastikanTidakBentrok(array $data, ?Jadwal $abaikan = null): void
     {
-        $bertumpuk = fn () => $this->aktif(Jadwal::query())
-            ->where('hari', $data['hari'])
-            ->where('jam_mulai', '<', $data['jam_selesai'])
-            ->where('jam_selesai', '>', $data['jam_mulai'])
-            ->when($abaikan, fn ($q) => $q->whereKeyNot($abaikan->id));
-
-        if ($bertumpuk()->where('kelas_id', $data['kelas_id'])->exists()) {
-            throw ValidationException::withMessages(['jam_mulai' => 'Bentrok: kelas ini sudah punya pelajaran di jam tersebut.']);
-        }
-
-        if ($data['guru_id'] && $bertumpuk()->where('guru_id', $data['guru_id'])->exists()) {
-            throw ValidationException::withMessages(['guru_id' => 'Bentrok: guru ini sudah mengajar di kelas lain pada jam tersebut.']);
-        }
+        CekBentrokJadwal::pastikanTidakBentrok($this->aktif(Jadwal::query()), $data, $abaikan);
     }
 
-    /** Hanya jadwal untuk semester aktif. */
+    /** Hanya jadwal semester aktif yang berlaku hari ini (jadwal lama yang sudah berakhir tidak ikut). */
     private function aktif($query)
     {
-        return $query->where('semester_id', Akademik::aktif()['semester_id'] ?? 0);
+        return $query->where('semester_id', Akademik::aktif()['semester_id'] ?? 0)->berlakuSekarang();
     }
 }

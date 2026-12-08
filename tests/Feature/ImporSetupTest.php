@@ -108,6 +108,8 @@ class ImporSetupTest extends TestCase
     {
         $this->actingAs($this->admin);
         Mapel::create(['mapel_nama' => 'Matematika']);
+        Mapel::create(['mapel_nama' => 'Bahasa Inggris']);
+        Mapel::create(['mapel_nama' => 'Informatika']);
         Guru::create(['nip_guru' => '111', 'nama_guru' => 'Sudah Ada', 'jenis_kelamin' => 'Laki-Laki', 'no_hp' => '1', 'tanggal_lahir' => '1980-01-01', 'mapel_id' => Mapel::first()->id, 'user_id' => User::factory()->create(['role' => 'guru'])->id]);
 
         $berkas = $this->xlsx([
@@ -120,11 +122,13 @@ class ImporSetupTest extends TestCase
             ['198004', 'Tanggal Rusak', 'L', 'kemarin', 'Matematika', '', '', ''],
             ['198005', 'Tanpa Mapel', 'L', '1980-01-01', '', '', '', ''],
             ['198006', 'Username Jelek', 'L', '1980-01-01', 'Matematika', '', 'Ada Spasi', ''],
+            ['198007', 'Dua Mapel', 'L', '1980-01-01', 'Matematika, informatika ; Bahasa Inggris', '', '', ''],
+            ['198008', 'Mapel Salah Eja', 'L', '1980-01-01', 'Matematka, Informatika', '', '', ''],
         ]);
 
         $res = $this->postJson('/admin/impor/guru/periksa', ['berkas' => $berkas])->assertOk();
-        $this->assertSame([2, 6], [$res->json('jumlah_valid'), $res->json('jumlah_galat')]);
-        $this->assertSame(['198001', '198002'], array_column($res->json('contoh'), 'id'));
+        $this->assertSame([3, 7], [$res->json('jumlah_valid'), $res->json('jumlah_galat')]);
+        $this->assertSame(['198001', '198002', '198007'], array_column($res->json('contoh'), 'id'));
         $galat = collect($res->json('galat'))->pluck('pesan', 'baris');
         $this->assertStringContainsString('sudah terdaftar', $galat[4]);
         $this->assertStringContainsString('kembar dengan baris 2', $galat[5]);
@@ -132,12 +136,16 @@ class ImporSetupTest extends TestCase
         $this->assertStringContainsString('tanggal lahir', $galat[7]);
         $this->assertStringContainsString('mata_pelajaran kosong', $galat[8]);
         $this->assertStringContainsString('username', $galat[9]);
+        $this->assertStringContainsString('mata pelajaran belum ada: Matematka', $galat[11], 'mapel tak dikenal = galat per baris, mapel lain tetap dibaca');
+        $this->assertSame('Matematika, Informatika, Bahasa Inggris', collect($res->json('contoh'))->firstWhere('id', '198007')['info']);
         $this->assertSame(1, Guru::count(), 'pemeriksaan tidak mengubah data');
 
         $token = $res->json('token');
         $simpan = $this->postJson('/admin/impor/guru/simpan', ['token' => $token])->assertOk();
-        $this->assertSame([2, 6], [$simpan->json('tersimpan'), $simpan->json('dilewati')]);
-        $this->assertSame(['Bahasa Inggris'], $simpan->json('mapel_baru'));
+        $this->assertSame([3, 7], [$simpan->json('tersimpan'), $simpan->json('dilewati')]);
+        $this->assertSame([], $simpan->json('mapel_baru'), 'impor tidak lagi membuat mapel baru');
+        $this->assertEqualsCanonicalizing(['Matematika', 'Informatika', 'Bahasa Inggris'], Guru::where('nip_guru', '198007')->firstOrFail()->mapelDiampu->pluck('mapel_nama')->all());
+        $this->assertSame('Matematika', Guru::where('nip_guru', '198007')->firstOrFail()->mapel->mapel_nama, 'mapel pertama = mapel utama');
 
         $budi = Guru::where('nip_guru', '198001')->firstOrFail();
         $this->assertSame(['Laki-Laki', '1980-01-31', 'Matematika', '0812'], [$budi->jenis_kelamin, $budi->tanggal_lahir->toDateString(), $budi->mapel->mapel_nama, $budi->no_hp]);
@@ -151,12 +159,13 @@ class ImporSetupTest extends TestCase
 
         // token hanya berlaku sekali
         $this->postJson('/admin/impor/guru/simpan', ['token' => $token])->assertStatus(410);
-        $this->assertSame(3, Guru::count());
+        $this->assertSame(4, Guru::count());
     }
 
     public function test_guru_hasil_impor_bisa_login_dengan_username_nip(): void
     {
         $this->actingAs($this->admin);
+        Mapel::create(['mapel_nama' => 'IPA']);
         $res = $this->postJson('/admin/impor/guru/periksa', ['berkas' => $this->xlsx([$this->kolomGuru(), ['777', 'Guru Impor', 'P', '1990-05-05', 'IPA', '', '', '']])])->assertOk();
         $this->postJson('/admin/impor/guru/simpan', ['token' => $res->json('token')])->assertOk();
 

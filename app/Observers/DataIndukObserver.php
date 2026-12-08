@@ -15,6 +15,13 @@ class DataIndukObserver implements ShouldHandleEventsAfterCommit
 {
     public function saved(Model $model): void
     {
+        // Baris jadwal yang sudah berakhir tidak berlaku lagi: bagi penerima webhook sama dengan dihapus.
+        if ($model instanceof \App\Jadwal && $model->berlaku_sampai && $model->berlaku_sampai->lt(today())) {
+            $this->kabarkan($model, 'deleted');
+
+            return;
+        }
+
         $this->kabarkan($model, $model->wasRecentlyCreated ? 'created' : 'updated');
     }
 

@@ -13,7 +13,7 @@ class WaObserver implements ShouldHandleEventsAfterCommit
 {
     public function saved(Model $model): void
     {
-        if ($model instanceof Absensi && $model->status === 'alpa' && ($model->wasRecentlyCreated || $model->wasChanged('status'))) {
+        if ($model instanceof Absensi && $model->status === 'alpa' && ($model->wasRecentlyCreated || $model->wasChanged('status') || ($model->wasChanged('sumber') && $model->notifikasi_wa_at === null))) {
             Kabar::alpa($model);
         }
 

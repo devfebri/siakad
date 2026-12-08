@@ -7,6 +7,10 @@
         :url="route('admin/guru.data')" :store="route('admin/guru.store')"
         :update="url('admin/guru/:id')" :destroy="url('admin/guru/:id')">
         <x-slot:actions>
+            <select data-crud-filter="mapel_filter" class="select !w-auto" aria-label="Filter guru per mata pelajaran">
+                <option value="">Semua mapel</option>
+                @foreach ($mapel as $m)<option value="{{ $m->id }}">{{ $m->mapel_nama }}</option>@endforeach
+            </select>
             <a href="{{ route('admin/impor') }}" class="btn btn-outline"><i class="bi bi-file-earmark-excel"></i> Impor Excel</a>
         </x-slot:actions>
         <x-slot:columns>
@@ -16,7 +20,7 @@
             <th data-col="nip_guru">NIP</th>
             <th data-col="username" class="no-sort">Username</th>
             <th data-col="email" class="no-sort">Email</th>
-            <th data-col="mapel" class="no-sort">Mapel</th>
+            <th data-col="mapel" data-cell="badges" class="no-sort">Mapel yang diampu</th>
             <th data-col="no_hp" class="no-sort">No. HP</th>
             <th data-col="actions" class="no-sort text-right">Aksi</th>
         </x-slot:columns>
@@ -28,8 +32,19 @@
                 <x-admin.field name="email" label="Email" type="email" maxlength="191" data-lock-on-edit required />
                 <p class="field-hint" data-create-only>Password awal: <strong>guru123</strong>. Guru dapat menggantinya di halaman profil.</p>
             </div>
-            <x-admin.field name="mapel_id" label="Mata Pelajaran" as="select" required>
-                <option value="">- pilih -</option>
+            <fieldset class="sm:col-span-2" data-field>
+                <legend class="label">Mapel yang diampu</legend>
+                <div class="grid max-h-40 gap-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 sm:grid-cols-2">
+                    @forelse ($mapel as $m)
+                        <label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-sm hover:bg-slate-50"><input type="checkbox" name="mapel_ids[]" value="{{ $m->id }}" data-fill="mapel_ids" class="check"> {{ $m->mapel_nama }}</label>
+                    @empty
+                        <p class="p-2 text-sm text-slate-500">Belum ada mata pelajaran. Tambahkan dulu di menu Mata Pelajaran.</p>
+                    @endforelse
+                </div>
+                <p class="field-hint">Centang semua mapel yang bisa diajar guru ini.</p>
+            </fieldset>
+            <x-admin.field name="mapel_utama_id" label="Mapel utama" as="select" optional hint="Harus salah satu yang dicentang. Kosongkan untuk memakai yang pertama.">
+                <option value="">- otomatis -</option>
                 @foreach ($mapel as $m)<option value="{{ $m->id }}">{{ $m->mapel_nama }}</option>@endforeach
             </x-admin.field>
             <x-admin.field name="jenis_kelamin" label="Jenis Kelamin" as="select" required>

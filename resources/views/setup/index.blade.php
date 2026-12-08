@@ -80,6 +80,8 @@
             @endforeach
         </div>
 
+        @include('penjadwalan._langkah', ['judul' => 'Lanjutan: penjadwalan pelajaran', 'langkah' => $langkahJadwal, 'catatan' => 'Tidak termasuk lima langkah di atas. Kerjakan setelah guru, siswa, dan rombel siap; urutannya dari atas ke bawah.', 'nomorAwal' => 1])
+
         <div class="card flex flex-wrap items-center justify-between gap-3 p-5">
             <p class="text-sm text-slate-600">{{ $selesai ? 'Pengaturan awal sudah ditandai selesai.' : ($tuntas ? 'Semua langkah sudah terisi. Tandai selesai agar pengingat di dashboard hilang.' : 'Anda bisa menandai selesai kapan saja, walau ada langkah yang dilewati.') }}</p>
             @unless ($selesai)

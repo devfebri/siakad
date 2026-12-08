@@ -23,12 +23,28 @@ class AdminLayout
             fn () => $this->notifikasiDanLencana($user),
         );
 
+        if ($user?->panel === 'guru' && $user->guru) {
+            $notifikasi = [...$this->jadwalBerubah($user->guru->id), ...$notifikasi];
+        }
+
         $view->with([
             'sapaan' => Akademik::sapaan(),
             'akademik' => Akademik::aktif(),
             'notifikasi' => $notifikasi,
             'navBadges' => $badges,
         ]);
+    }
+
+    /** Pemberitahuan "jadwal mengajar Anda berubah" dari penerbitan 14 hari terakhir. @return array<int, array<string, string>> */
+    private function jadwalBerubah(int $guruId): array
+    {
+        try {
+            return \App\JadwalTerbitLog::where('created_at', '>=', now()->subDays(14))->latest('id')->limit(5)->get()
+                ->filter(fn ($l) => in_array($guruId, $l->ringkasan['guru_ids'] ?? [], true))
+                ->map(fn ($l) => ['icon' => 'calendar2-week', 'title' => 'Jadwal mengajar Anda berubah', 'text' => 'Berlaku mulai '.$l->berlaku_mulai->translatedFormat('d F Y'), 'url' => route('guru/jadwal')])->values()->all();
+        } catch (\Throwable) {
+            return []; // tabel belum dimigrasi: jangan sampai panel ikut error
+        }
     }
 
     /** @return array{0: array<int, array<string, string>>, 1: array<string, int>} */

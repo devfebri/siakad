@@ -99,7 +99,12 @@ class ProsesTahunanTest extends TestCase
         $this->assertSame('aktif', $this->lama->fresh()->status);
         $this->assertEqualsCanonicalizing(['X A', 'XI A', 'XII A'], Kelas::where('tahun_ajaran_id', $baru->id)->pluck('nama_kelas')->all());
         $this->assertSame($budi->id, $this->rombelBaru($baru, 'X A')->wali_guru_id);
-        $this->assertSame(1, Jadwal::whereIn('semester_id', $baru->semester->pluck('id'))->count());
+        $semesterBaru = $baru->semester->pluck('id');
+        $this->assertSame(0, Jadwal::whereIn('semester_id', $semesterBaru)->count(), 'jadwal terbit tidak disalin langsung');
+        $this->assertSame(1, \App\TugasMengajar::whereIn('semester_id', $semesterBaru)->count(), 'bahan penjadwalan disalin sebagai tugas mengajar dan draf');
+        $draf = \App\JadwalDraf::whereIn('semester_id', $semesterBaru)->first();
+        $this->assertSame([$this->rombelBaru($baru, 'X A')->id, $budi->id, '07:00:00', '08:00:00'], [$draf->rombel_id, $draf->tugas->guru_id, $draf->jam_mulai, $draf->jam_selesai]);
+        $this->assertSame($baru->semester->firstWhere('jenis', 'Ganjil')->id, $draf->semester_id);
         $this->assertSame(0, DB::table('rombel_siswa')->where('tahun_ajaran_id', $baru->id)->count(), 'tanpa anggota');
         $this->assertDatabaseHas('log_aktivitas', ['aksi' => 'tahun.buka', 'sekolah_id' => $this->sekolah->id]);
 

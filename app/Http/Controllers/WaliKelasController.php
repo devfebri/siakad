@@ -31,6 +31,7 @@ class WaliKelasController extends Controller
                 'siswa' => $siswa->map(fn ($s) => [
                     'model' => $s,
                     'kehadiran' => AbsensiController::hitung($absen->get($s->id, collect())),
+                    'ruangHadir' => $absen->get($s->id, collect())->where('sumber', Absensi::SUMBER_RUANG_HADIR)->count(),
                     'rata' => Rapor::susun($s, $semester)['rata'],
                     'orangTua' => $s->orangTua->pluck('nama')->implode(', '),
                 ]),

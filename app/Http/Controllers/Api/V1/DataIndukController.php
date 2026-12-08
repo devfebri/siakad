@@ -44,6 +44,8 @@ class DataIndukController extends Controller
             'per_page' => ['nullable', 'integer', 'between:1,100'],
             'page' => ['nullable', 'integer', 'min:1'],
             'updated_since' => ['nullable', 'date'],
+            'tanggal' => ['nullable', 'date'],
+            'semua' => ['nullable', 'boolean'],
         ]);
 
         $query = $def['model']::query();
@@ -51,6 +53,9 @@ class DataIndukController extends Controller
             if ($request->filled($parameter)) {
                 $query->where($kolom, $request->query($parameter));
             }
+        }
+        if (isset($def['scope'])) {
+            ($def['scope'])($query, $request);
         }
         if ($request->filled('updated_since')) {
             $query->where($query->getModel()->getTable().'.updated_at', '>=', Carbon::parse($request->query('updated_since')));

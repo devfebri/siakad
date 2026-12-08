@@ -39,7 +39,7 @@ class OrtuController extends Controller
             $hari = (int) now()->dayOfWeekIso;
             if ($anak->kelas_id && $hari <= 6) {
                 $jadwal = Jadwal::with(['mapel:id,mapel_nama', 'guru:id,nama_guru'])->where('kelas_id', $anak->kelas_id)->where('hari', $hari)
-                    ->where('semester_id', Akademik::aktif()['semester_id'] ?? 0)->orderBy('jam_mulai')->get();
+                    ->where('semester_id', Akademik::aktif()['semester_id'] ?? 0)->berlakuSekarang()->orderBy('jam_mulai')->get();
             }
         }
 

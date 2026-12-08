@@ -22,6 +22,12 @@ return [
     // Alamat panel platform (Super Admin), dipakai tombol "Kembali ke Platform" setelah login-sebagai. Kosong = /platform/login di alamat ini.
     'platform_url' => env('SEKOLAH_PLATFORM_URL'),
 
+    // Aplikasi presensi Ruang Hadir, mis. https://hadir.ruangsekolah.site. Kosong = menu dan tombolnya tidak tampil.
+    'ruang_hadir_url' => env('RUANG_HADIR_URL'),
+
+    // Aplikasi yang boleh menjadi tujuan ?redirect= saat login dan logout. Hanya skema, host, dan port yang dicocokkan.
+    'aplikasi_terhubung' => array_values(array_filter([env('RUANG_HADIR_URL')])),
+
     // Teks petunjuk pembayaran yang tampil di menu Langganan Saya (rekening, kontak pengelola, dll).
     'petunjuk_pembayaran' => env('SEKOLAH_PETUNJUK_PEMBAYARAN', 'Setelah membuat invoice, lakukan pembayaran sesuai nominal lalu hubungi pengelola platform untuk konfirmasi.'),
 

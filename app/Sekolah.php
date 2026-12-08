@@ -12,7 +12,7 @@ class Sekolah extends Model
     public const JENJANG = ['SD', 'SMP', 'SMA', 'SMK', 'MI', 'MTs', 'MA', 'Lainnya'];
 
     /** Subdomain yang tidak boleh dipakai sekolah (alamat milik platform). */
-    public const SUBDOMAIN_DICADANGKAN = ['www', 'platform', 'admin', 'api', 'mail', 'app', 'daftar', 'produk', 'login', 'elearning', 'static', 'cdn', 'ftp', 'smtp'];
+    public const SUBDOMAIN_DICADANGKAN = ['www', 'platform', 'admin', 'api', 'mail', 'app', 'daftar', 'produk', 'login', 'elearning', 'hadir', 'static', 'cdn', 'ftp', 'smtp'];
 
     /** Masa tenggang (hari) setelah langganan berakhir sebelum mode baca-saja. */
     public const TENGGANG_HARI = 7;

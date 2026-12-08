@@ -39,6 +39,7 @@ class SetupController extends Controller
             'selesai' => (bool) Setting::get('setup_selesai'),
             'aktif' => $aktif,
             'akademik' => Akademik::aktif(),
+            'langkahJadwal' => $aktif?->tahunAjaran ? \App\Support\LangkahPenjadwalan::untuk($aktif->tahunAjaran, false) : [],
             'jumlah' => ['mapel' => Mapel::count(), 'rombel' => Kelas::tahunAktif()->count(), 'guru' => Guru::count(), 'siswa' => Siswa::count()],
         ]);
     }

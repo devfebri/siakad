@@ -66,6 +66,22 @@ return [
         ],
     ],
 
+    // Kunci "penjadwalan" (bukan "akademik": alamat itu sudah dipindah ke menu Tahun Ajaran). Bawaan: config/akademik.php.
+    'penjadwalan' => [
+        'label' => 'Akademik',
+        'icon' => 'mortarboard',
+        'fields' => [
+            'durasi_jp' => ['label' => 'Durasi 1 JP (menit)', 'type' => 'number', 'rules' => ['nullable', 'integer', 'between:20,120'], 'config' => 'akademik.durasi_jp', 'hint' => 'Kosongkan untuk memakai bawaan jenjang: SD 35, SMP 40, SMA/SMK 45.'],
+            'hari_sekolah' => ['label' => 'Hari sekolah', 'type' => 'select', 'options' => [5 => 'Senin–Jumat (5 hari)', 6 => 'Senin–Sabtu (6 hari)', 7 => 'Senin–Minggu (7 hari)'], 'rules' => ['required', 'in:5,6,7'], 'config' => 'akademik.hari_sekolah'],
+            'jam_masuk' => ['label' => 'Jam masuk', 'type' => 'time', 'rules' => ['required', 'date_format:H:i'], 'config' => 'akademik.jam_masuk', 'hint' => 'Dipakai sebagai jam mulai saat membuat jam pelajaran otomatis.'],
+            'mode_pilih_guru' => ['label' => 'Pilihan guru di Tugas Mengajar', 'type' => 'select', 'options' => \App\Support\PengaturanAkademik::MODE_PILIH_GURU, 'rules' => ['required', 'in:sesuai_mapel,ketat,bebas'], 'config' => 'akademik.mode_pilih_guru', 'hint' => 'Dahulukan: guru lain tetap bisa dipilih dengan peringatan. Hanya pengampu: guru lain tidak tampil. Guru dan mapel yang diampu diatur di Data Guru.'],
+            'maks_jp_per_hari' => ['label' => 'Maks. JP satu mapel per hari di satu rombel', 'type' => 'number', 'rules' => ['required', 'integer', 'between:1,12'], 'config' => 'akademik.maks_jp_per_hari', 'hint' => 'Hanya peringatan saat menyusun jadwal, tidak memblokir.'],
+            'tampil_beban' => ['label' => 'Tampilkan beban mengajar guru', 'type' => 'checkbox', 'rules' => ['nullable', 'boolean'], 'config' => 'akademik.tampil_beban'],
+            'target_jp_min' => ['label' => 'Target minimal JP per minggu per guru', 'type' => 'number', 'rules' => ['required', 'integer', 'between:0,100'], 'config' => 'akademik.target_jp_min', 'hint' => 'Hanya informasi. Aturan resmi bisa berubah, jadi sesuaikan di sini.'],
+            'batas_jp_maks' => ['label' => 'Batas maksimal JP per minggu per guru', 'type' => 'number', 'rules' => ['required', 'integer', 'between:1,100'], 'config' => 'akademik.batas_jp_maks', 'hint' => 'Hanya informasi. Tidak pernah memblokir penyimpanan.'],
+        ],
+    ],
+
     'ppdb' => [
         'label' => 'PPDB',
         'icon' => 'person-plus',

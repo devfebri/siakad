@@ -49,16 +49,19 @@ class MapelController extends Controller
 
     public function destroy(Mapel $mapel): JsonResponse
     {
-        $mapel->loadCount(['guru', 'jadwal', 'nilai']);
+        $mapel->loadCount(['guru', 'pengampu', 'jadwal', 'nilai', 'tugasMengajar']);
+        $guru = max($mapel->guru_count, $mapel->pengampu_count);
 
-        if ($mapel->guru_count || $mapel->jadwal_count || $mapel->nilai_count) {
+        if ($guru || $mapel->jadwal_count || $mapel->nilai_count || $mapel->tugas_mengajar_count) {
             return response()->json([
                 'message' => sprintf(
-                    'Tidak dapat dihapus: masih dipakai oleh %d guru, %d jadwal, dan %d data nilai.',
-                    $mapel->guru_count, $mapel->jadwal_count, $mapel->nilai_count,
+                    'Tidak dapat dihapus: masih dipakai oleh %d guru, %d jadwal, %d data nilai, dan %d tugas mengajar.',
+                    $guru, $mapel->jadwal_count, $mapel->nilai_count, $mapel->tugas_mengajar_count,
                 ),
             ], 409);
         }
+
+        \App\StrukturKurikulum::where('mapel_id', $mapel->id)->delete(); // isian kurikulum ikut dibersihkan
 
         $mapel->delete();
 

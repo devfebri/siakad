@@ -36,7 +36,7 @@ class Impor
             'label' => 'Guru',
             'kolom' => ['nip', 'nama', 'jenis_kelamin', 'tanggal_lahir', 'mata_pelajaran', 'no_hp', 'username', 'email'],
             'wajib' => ['nip', 'nama', 'jenis_kelamin', 'tanggal_lahir', 'mata_pelajaran'],
-            'contoh' => ['198001012005011001', 'Budi Santoso, S.Pd', 'Laki-Laki', '1980-01-01', 'Matematika', '081234567890', '', ''],
+            'contoh' => ['198001012005011001', 'Budi Santoso, S.Pd', 'Laki-Laki', '1980-01-01', 'Matematika, Informatika', '081234567890', '', ''],
         ],
         'siswa' => [
             'label' => 'Siswa',
@@ -74,7 +74,7 @@ class Impor
             'nama' => 'Wajib.',
             'jenis_kelamin' => 'Wajib: Laki-Laki / Perempuan (boleh L / P).',
             'tanggal_lahir' => 'Wajib: format 2026-01-31 atau 31/01/2026.',
-            'mata_pelajaran' => 'Wajib. Mata pelajaran yang belum ada dibuat otomatis.',
+            'mata_pelajaran' => 'Wajib. Satu atau beberapa mapel dipisah koma, mis. Matematika, Informatika. Yang pertama menjadi mapel utama. Mapel harus sudah ada di menu Mata Pelajaran.',
             'no_hp' => 'Opsional.',
             'username' => 'Opsional: huruf kecil, angka, titik, garis bawah, strip. Kosong = NIP.',
             'email' => 'Opsional (login memakai username).',
@@ -253,6 +253,8 @@ class Impor
         $username = User::query()->pluck('username')->map(fn ($v) => mb_strtolower((string) $v))->flip();
         $email = User::query()->pluck('email')->map(fn ($v) => mb_strtolower((string) $v))->flip();
         $rombel = Kelas::tahunAktif()->pluck('id', 'nama_kelas')->mapWithKeys(fn ($id, $nama) => [mb_strtolower($nama) => $id]);
+        $namaMapel = $jenis === 'guru' ? Mapel::pluck('mapel_nama', 'id') : collect();
+        $mapel = $namaMapel->mapWithKeys(fn ($nama, $id) => [mb_strtolower($nama) => (int) $id]);
 
         $valid = [];
         $galat = [];
@@ -306,6 +308,19 @@ class Impor
                 }
             }
 
+            $mapelIds = [];
+            if ($jenis === 'guru' && ($d['mata_pelajaran'] ?? '') !== '') {
+                $tidakAda = [];
+                foreach (array_unique(array_filter(array_map('trim', preg_split('/[,;]/', $d['mata_pelajaran'])))) as $nama) {
+                    $idMapel = $mapel->get(mb_strtolower($nama));
+                    $idMapel ? $mapelIds[$idMapel] = $idMapel : $tidakAda[] = $nama;
+                }
+                $tidakAda && $e[] = 'mata pelajaran belum ada: '.implode(', ', $tidakAda).' (tambahkan dulu di menu Mata Pelajaran, atau periksa ejaannya)';
+                if (! $tidakAda && ! $mapelIds) {
+                    $e[] = 'kolom mata_pelajaran kosong';
+                }
+            }
+
             $agama = null;
             $rombelId = null;
             if ($jenis === 'siswa') {
@@ -335,7 +350,7 @@ class Impor
                 'baris' => $no, 'id' => $id, 'nama' => $d['nama'], 'jenis_kelamin' => $jk, 'tanggal_lahir' => $tgl->toDateString(),
                 'username' => $u ?: null, 'email' => $mail ?: null,
             ] + ($jenis === 'guru'
-                ? ['mata_pelajaran' => $d['mata_pelajaran'], 'no_hp' => $d['no_hp'] ?? '']
+                ? ['mata_pelajaran' => implode(', ', array_map(fn ($id) => $namaMapel[$id], array_values($mapelIds))), 'mapel_ids' => array_values($mapelIds), 'no_hp' => $d['no_hp'] ?? '']
                 : ['agama' => $agama, 'rombel_id' => $rombelId, 'rombel' => $d['rombel'] ?? '']);
         }
 
@@ -472,7 +487,7 @@ class Impor
     /** Simpan baris valid (dalam satu transaksi). Mengembalikan jumlah baris tersimpan dan mata pelajaran yang dibuat. */
     public static function simpan(string $jenis, array $valid): array
     {
-        $mapelBaru = [];
+        $mapelBaru = []; // impor tidak lagi membuat mapel baru; kunci hasil dipertahankan agar klien lama tidak rusak
 
         DB::transaction(function () use ($jenis, $valid, &$mapelBaru) {
             foreach ($valid as $r) {
@@ -504,12 +519,12 @@ class Impor
                 ]);
 
                 if ($jenis === 'guru') {
-                    $mapel = Mapel::firstOrCreate(['mapel_nama' => $r['mata_pelajaran']]);
-                    $mapel->wasRecentlyCreated && $mapelBaru[$mapel->id] = $mapel->mapel_nama;
-                    Guru::create([
-                        'user_id' => $user->id, 'nip_guru' => $r['id'], 'nama_guru' => $r['nama'], 'mapel_id' => $mapel->id,
+                    $mapelIds = $r['mapel_ids'];
+                    $guru = Guru::create([
+                        'user_id' => $user->id, 'nip_guru' => $r['id'], 'nama_guru' => $r['nama'], 'mapel_id' => $mapelIds[0],
                         'jenis_kelamin' => $r['jenis_kelamin'], 'no_hp' => $r['no_hp'] !== '' ? $r['no_hp'] : '-', 'tanggal_lahir' => $r['tanggal_lahir'],
                     ]);
+                    $guru->tetapkanMapel($mapelIds, $mapelIds[0]);
                 } else {
                     Siswa::create([
                         'user_id' => $user->id, 'nisn' => $r['id'], 'nama_siswa' => $r['nama'], 'agama' => $r['agama'],

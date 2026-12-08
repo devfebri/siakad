@@ -90,6 +90,9 @@ class KelasController extends Controller
             ], 409);
         }
 
+        \App\JadwalDraf::where('rombel_id', $kelas->id)->delete();
+        \App\TugasMengajar::where('rombel_id', $kelas->id)->delete(); // pembagian tugas dan draf jadwal rombel ini ikut dibersihkan
+
         $kelas->delete();
         Kelas::sinkronkanPeranWali();
 

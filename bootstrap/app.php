@@ -24,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Global (berjalan sebelum grup web, jadi sebelum StartSession dan cookie apa pun dibuat); diletakkan setelah TrustProxies bawaan.
+        $middleware->append(\App\Http\Middleware\DomainCookieSesi::class);
+
         $middleware->append([
             InlineCss::class,
             ElideAttributes::class,

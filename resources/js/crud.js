@@ -83,6 +83,16 @@ const renderers = {
         const i = String(value).lastIndexOf('|');
         return $('<div>').append($('<a>', { href: String(value).slice(i + 1), target: '_blank', rel: 'noopener noreferrer', class: 'inline-flex items-center gap-1 font-semibold' }).text(String(value).slice(0, i)).append(' <i class="bi bi-box-arrow-up-right text-xs"></i>')).html();
     },
+    // Beberapa lencana: "Label|warna;Label|warna"
+    badges: (value) => {
+        if (!value) return '<span class="text-slate-400">-</span>';
+        const $wadah = $('<div>', { class: 'flex flex-wrap gap-1' });
+        String(value).split(';').forEach((bagian) => {
+            const [label, color] = bagian.split('|');
+            $wadah.append($('<span>', { class: `badge badge-${color || 'primary'}` }).text(label));
+        });
+        return $('<div>').append($wadah).html();
+    },
     // Nilai bentuk "Label|warna" (warna: primary, success, danger, warning, accent, muted)
     badge: (value) => {
         if (!value) return '';

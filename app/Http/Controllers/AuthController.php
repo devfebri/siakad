@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\RuangHadir;
 use App\Support\SekolahAktif;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -10,9 +11,21 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    public function getLogin(): View|RedirectResponse
+    /** Kunci sesi untuk tujuan setelah login di aplikasi terhubung (?redirect=). */
+    private const TUJUAN = 'tujuan_aplikasi';
+
+    public function getLogin(Request $request): View|RedirectResponse
     {
-        return Auth::check() ? redirect(Auth::user()->dashboardUrl()) : view('auths.login');
+        $tujuan = RuangHadir::tujuanSah($request->query('redirect'));
+
+        if (Auth::check()) {
+            return $tujuan ? redirect()->away($tujuan) : redirect(Auth::user()->dashboardUrl());
+        }
+
+        // Tanpa tujuan yang sah, tujuan lama dibuang agar login biasa tidak terlempar ke aplikasi lain.
+        $tujuan ? $request->session()->put(self::TUJUAN, $tujuan) : $request->session()->forget(self::TUJUAN);
+
+        return view('auths.login');
     }
 
     public function postLogin(Request $request): RedirectResponse
@@ -52,12 +65,17 @@ class AuthController extends Controller
         // Masuk karena diminta E-Learning (SSO): lanjutkan permintaan otorisasi yang tertunda, bukan ke dashboard.
         $tujuan = (string) $request->session()->get('url.intended', '');
         if (str_contains($tujuan, '/oauth/authorize?')) {
-            $request->session()->forget('url.intended');
+            $request->session()->forget(['url.intended', self::TUJUAN]);
 
             return redirect($tujuan);
         }
 
         \App\LogAktivitas::catat('auth.login', 'Masuk ke panel '.Auth::user()->panel.'.');
+
+        // Diperiksa ulang saat dipakai, bila daftar aplikasi terhubung berubah sejak disimpan.
+        if ($tujuan = RuangHadir::tujuanSah($request->session()->pull(self::TUJUAN))) {
+            return redirect()->away($tujuan);
+        }
 
         return redirect(Auth::user()->dashboardUrl());
     }
@@ -80,6 +98,10 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($tujuan = RuangHadir::tujuanSah($request->input('redirect'))) {
+            return redirect()->away($tujuan);
+        }
 
         return $sekolah ? redirect()->away($sekolah->url('/')) : redirect('/');
     }

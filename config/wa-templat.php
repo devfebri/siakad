@@ -12,6 +12,12 @@ return [
         'placeholder' => ['nama_ortu', 'nama_siswa', 'kelas', 'tanggal', 'nama_sekolah'],
         'templat' => "Yth. {nama_ortu},\nPutra/putri Anda *{nama_siswa}* (kelas {kelas}) tercatat *tidak hadir tanpa keterangan (alpa)* pada {tanggal}.\nMohon konfirmasi ke wali kelas. Terima kasih.\n— {nama_sekolah}",
     ],
+    'jadwal_berubah' => [
+        'label' => 'Jadwal mengajar berubah',
+        'penerima' => 'Guru',
+        'placeholder' => ['nama_guru', 'tanggal', 'nama_sekolah'],
+        'templat' => "Yth. {nama_guru},\nJadwal mengajar Anda berubah mulai *{tanggal}*. Silakan buka menu Jadwal Mengajar di aplikasi sekolah untuk melihatnya.\n— {nama_sekolah}",
+    ],
     'tagihan_terbit' => [
         'label' => 'Tagihan baru terbit',
         'penerima' => 'Orang tua',

@@ -25,7 +25,7 @@ class ProsesTahunanController extends Controller
     {
         $aktif = ProsesTahunan::tahunAktif();
         $baru = ProsesTahunan::tahunBaru();
-        $data = ['aktif' => $aktif, 'baru' => $baru, 'rombel' => collect(), 'rombelBaru' => collect(), 'tingkatAkhir' => Tingkat::akhir()];
+        $data = ['aktif' => $aktif, 'baru' => $baru, 'rombel' => collect(), 'rombelBaru' => collect(), 'tingkatAkhir' => Tingkat::akhir(), 'langkahJadwal' => $baru ? \App\Support\LangkahPenjadwalan::untuk($baru) : []];
 
         if ($aktif && $baru) {
             $rombel = Kelas::where('tahun_ajaran_id', $aktif->id)->with('wali:id,nama_guru')->orderBy('nama_kelas')->get();
@@ -140,6 +140,14 @@ class ProsesTahunanController extends Controller
             }
             $semesterId = $baru->semester->pluck('id');
             \App\Jadwal::whereIn('semester_id', $semesterId)->delete();
+            \App\JadwalDraf::whereIn('semester_id', $semesterId)->delete();
+            \App\KetersediaanGuru::whereIn('semester_id', $semesterId)->delete();
+            \App\TugasMengajar::whereIn('semester_id', $semesterId)->delete();
+            \App\JamPelajaranTemplate::where('tahun_ajaran_id', $baru->id)->get()->each(function ($t) {
+                $t->slots()->delete();
+                $t->delete();
+            });
+            \App\StrukturKurikulum::where('tahun_ajaran_id', $baru->id)->delete();
             Kelas::where('tahun_ajaran_id', $baru->id)->delete();
             Kelas::sinkronkanPeranWali();
             $baru->semester()->delete();

@@ -29,7 +29,7 @@ class MeController extends Controller
         }
         if ($guru = $user->guru) {
             $guruId = $guru->id;
-            $diajar = Jadwal::where('guru_id', $guru->id)->where('semester_id', Akademik::semesterAktif()->id)->pluck('kelas_id');
+            $diajar = Jadwal::where('guru_id', $guru->id)->where('semester_id', Akademik::semesterAktif()->id)->berlakuSekarang()->pluck('kelas_id');
             $rombel = Kelas::whereIn('id', $diajar)->orWhere('wali_guru_id', $guru->id)->get();
         }
 

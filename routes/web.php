@@ -155,6 +155,7 @@ Route::get('/panduan', [PanduanController::class, 'index'])->middleware('auth')-
 Route::get('/panduan/{slug}', [PanduanController::class, 'show'])->where('slug', '[a-z0-9-]+')->middleware('auth')->name('panduan.show');
 
 Route::get('/elearning', [ElearningController::class, 'buka'])->middleware('auth')->name('elearning.buka');
+Route::get('/ruang-hadir', [\App\Http\Controllers\RuangHadirController::class, 'buka'])->middleware('auth')->name('ruang-hadir.buka');
 Route::post('/ganti-panel/{panel}', [AuthController::class, 'gantiPanel'])->middleware('auth')->name('panel.ganti');
 Route::post('/login', [AuthController::class, 'postLogin'])->middleware('throttle:10,1');
 Route::get('/login', [AuthController::class, 'getLogin'])->name('login');
@@ -210,6 +211,35 @@ Route::prefix('admin')->middleware('auth', 'checkRole:admin')->group(function ()
     Route::get('/chat/file/{attachment}', [ChatAdminController::class, 'file'])->name('admin/chat.file');
     Route::post('/chat/{session}/typing', [ChatAdminController::class, 'typing'])->name('admin/chat.typing');
     Route::post('/chat/{session}/close', [ChatAdminController::class, 'close'])->name('admin/chat.close');
+    Route::get('/persiapan-tahun', [\App\Http\Controllers\PersiapanTahunController::class, 'index'])->name('admin/persiapan-tahun');
+    Route::get('/kurikulum', [\App\Http\Controllers\KurikulumController::class, 'index'])->name('admin/kurikulum');
+    Route::post('/kurikulum/sel', [\App\Http\Controllers\KurikulumController::class, 'sel'])->name('admin/kurikulum.sel');
+    Route::post('/kurikulum/salin', [\App\Http\Controllers\KurikulumController::class, 'salin'])->name('admin/kurikulum.salin');
+    Route::get('/tugas-mengajar', [\App\Http\Controllers\TugasMengajarController::class, 'index'])->name('admin/tugas-mengajar');
+    Route::get('/tugas-mengajar/data', [\App\Http\Controllers\TugasMengajarController::class, 'data'])->name('admin/tugas-mengajar.data');
+    Route::post('/tugas-mengajar/sel', [\App\Http\Controllers\TugasMengajarController::class, 'sel'])->name('admin/tugas-mengajar.sel');
+    Route::post('/tugas-mengajar/kolom', [\App\Http\Controllers\TugasMengajarController::class, 'isiKolom'])->name('admin/tugas-mengajar.kolom');
+    Route::post('/tugas-mengajar/salin', [\App\Http\Controllers\TugasMengajarController::class, 'salin'])->name('admin/tugas-mengajar.salin');
+    Route::post('/tugas-mengajar/guru/{guru}/mapel', [\App\Http\Controllers\TugasMengajarController::class, 'tambahMapelGuru'])->name('admin/tugas-mengajar.mapel-guru');
+    Route::get('/jam-pelajaran', [\App\Http\Controllers\JamPelajaranController::class, 'index'])->name('admin/jam-pelajaran');
+    Route::post('/jam-pelajaran/otomatis', [\App\Http\Controllers\JamPelajaranController::class, 'otomatis'])->name('admin/jam-pelajaran.otomatis');
+    Route::post('/jam-pelajaran/salin', [\App\Http\Controllers\JamPelajaranController::class, 'salin'])->name('admin/jam-pelajaran.salin');
+    Route::post('/jam-pelajaran', [\App\Http\Controllers\JamPelajaranController::class, 'store'])->name('admin/jam-pelajaran.store');
+    Route::put('/jam-pelajaran/{template}', [\App\Http\Controllers\JamPelajaranController::class, 'update'])->name('admin/jam-pelajaran.update');
+    Route::delete('/jam-pelajaran/{template}', [\App\Http\Controllers\JamPelajaranController::class, 'destroy'])->name('admin/jam-pelajaran.destroy');
+    Route::get('/susun-jadwal/terbit', [\App\Http\Controllers\JadwalTerbitController::class, 'rencana'])->name('admin/susun-jadwal.terbit.rencana');
+    Route::post('/susun-jadwal/terbit', [\App\Http\Controllers\JadwalTerbitController::class, 'terbitkan'])->name('admin/susun-jadwal.terbit');
+    Route::post('/susun-jadwal/dari-jadwal-lama', [\App\Http\Controllers\JadwalTerbitController::class, 'dariJadwalLama'])->name('admin/susun-jadwal.dari-lama');
+    Route::get('/susun-jadwal', [\App\Http\Controllers\JadwalDrafController::class, 'index'])->name('admin/susun-jadwal');
+    Route::get('/susun-jadwal/rombel', [\App\Http\Controllers\JadwalDrafController::class, 'rombel'])->name('admin/susun-jadwal.rombel');
+    Route::get('/susun-jadwal/guru', [\App\Http\Controllers\JadwalDrafController::class, 'guru'])->name('admin/susun-jadwal.guru');
+    Route::get('/susun-jadwal/ringkasan', [\App\Http\Controllers\JadwalDrafController::class, 'ringkasan'])->name('admin/susun-jadwal.ringkasan');
+    Route::post('/susun-jadwal/periksa', [\App\Http\Controllers\JadwalDrafController::class, 'periksa'])->name('admin/susun-jadwal.periksa');
+    Route::post('/susun-jadwal/ketersediaan', [\App\Http\Controllers\JadwalDrafController::class, 'simpanKetersediaan'])->name('admin/susun-jadwal.ketersediaan');
+    Route::delete('/susun-jadwal/ketersediaan/{ketersediaan}', [\App\Http\Controllers\JadwalDrafController::class, 'hapusKetersediaan'])->name('admin/susun-jadwal.ketersediaan.hapus');
+    Route::post('/susun-jadwal', [\App\Http\Controllers\JadwalDrafController::class, 'store'])->name('admin/susun-jadwal.store');
+    Route::put('/susun-jadwal/{draf}', [\App\Http\Controllers\JadwalDrafController::class, 'update'])->name('admin/susun-jadwal.update');
+    Route::delete('/susun-jadwal/{draf}', [\App\Http\Controllers\JadwalDrafController::class, 'destroy'])->name('admin/susun-jadwal.destroy');
     Route::get('/absensi', [AbsensiController::class, 'index'])->name('admin/absensi');
     Route::get('/absensi/siswa', [AbsensiController::class, 'siswa'])->name('admin/absensi.siswa');
     Route::post('/absensi', [AbsensiController::class, 'simpan'])->name('admin/absensi.simpan');
@@ -454,6 +484,12 @@ Route::prefix('kepsek')->middleware('auth', 'checkRole:kepsek')->group(function 
     Route::ajaxCrud('kepsek/kelas', KelasController::class, 'kelas', true);
     Route::get('/kelas/open/{id}', [KelasController::class, 'open']);
     Route::get('/kehadiran', [KepsekController::class, 'kehadiran'])->name('kepsek/kehadiran');
+    // Penjadwalan: hanya melihat (tugas mengajar dengan beban guru, jadwal per rombel dan per guru).
+    Route::get('/tugas-mengajar', [\App\Http\Controllers\TugasMengajarController::class, 'index'])->name('kepsek/tugas-mengajar');
+    Route::get('/susun-jadwal', [\App\Http\Controllers\JadwalDrafController::class, 'index'])->name('kepsek/susun-jadwal');
+    Route::get('/susun-jadwal/rombel', [\App\Http\Controllers\JadwalDrafController::class, 'rombel'])->name('kepsek/susun-jadwal.rombel');
+    Route::get('/susun-jadwal/guru', [\App\Http\Controllers\JadwalDrafController::class, 'guru'])->name('kepsek/susun-jadwal.guru');
+    Route::get('/susun-jadwal/ringkasan', [\App\Http\Controllers\JadwalDrafController::class, 'ringkasan'])->name('kepsek/susun-jadwal.ringkasan');
     Route::get('/alumni/export', [AlumniController::class, 'export'])->name('kepsek/alumni.export');
     Route::ajaxCrud('kepsek/alumni', AlumniController::class, 'alumni', true);
     Route::get('/rapor/{siswa}', [NilaiController::class, 'rapor'])->name('kepsek/rapor');

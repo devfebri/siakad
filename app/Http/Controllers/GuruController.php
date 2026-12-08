@@ -33,7 +33,8 @@ class GuruController extends Controller
     {
         return DataTableResponse::make(
             $request,
-            Guru::query()->with(['user:id,email,username', 'mapel:id,mapel_nama']),
+            Guru::query()->with(['user:id,email,username', 'mapelDiampu:mapel.id,mapel_nama'])
+                ->when($request->filled('mapel_filter'), fn ($q) => $q->whereHas('daftarMapel', fn ($g) => $g->where('mapel_id', (int) $request->input('mapel_filter')))),
             searchable: ['nama_guru', 'nip_guru', 'no_hp'],
             orderable: ['nama_guru', 'nip_guru', 'created_at'],
             map: fn (Guru $guru) => [
@@ -43,13 +44,17 @@ class GuruController extends Controller
                 'username' => $guru->user?->username,
                 'email' => $guru->user?->email,
                 'mapel_id' => $guru->mapel_id,
-                'mapel' => $guru->mapel?->mapel_nama ?? '-',
+                'mapel_utama_id' => $guru->mapel_id,
+                'mapel_ids' => $guru->mapelDiampu->pluck('id')->all(),
+                // "Nama|warna;Nama|warna": mapel utama berwarna, lainnya abu-abu (dirender sebagai lencana)
+                'mapel' => $guru->mapelDiampu->sortBy(fn ($m) => [$m->id === $guru->mapel_id ? 0 : 1, $m->mapel_nama])
+                    ->map(fn ($m) => str_replace(['|', ';'], ' ', $m->mapel_nama).'|'.($m->id === $guru->mapel_id ? 'primary' : 'muted'))->implode(';'),
                 'jenis_kelamin' => Gender::label($guru->jenis_kelamin),
                 'no_hp' => $guru->no_hp,
                 'tanggal_lahir' => Dates::iso($guru->getRawOriginal('tanggal_lahir')),
                 'avatar_url' => Avatar::url('guru', $guru->user?->email, $guru->avatar),
             ],
-            searchRelations: ['user' => ['username', 'email'], 'mapel' => ['mapel_nama']],
+            searchRelations: ['user' => ['username', 'email'], 'mapelDiampu' => ['mapel_nama']],
         );
     }
 
@@ -67,7 +72,8 @@ class GuruController extends Controller
                 'remember_token' => Str::random(60),
             ]);
 
-            $guru = Guru::create(['user_id' => $user->id] + collect($data)->except('avatar', 'password', 'email', 'username')->all());
+            $guru = Guru::create(['user_id' => $user->id] + collect($data)->except('avatar', 'password', 'email', 'username', 'mapel_ids')->all());
+            $guru->tetapkanMapel($data['mapel_ids'], $data['mapel_id']);
 
             if ($request->hasFile('avatar')) {
                 $guru->update(['avatar' => Avatar::store($request->file('avatar'), 'guru', $user->email)]);
@@ -94,13 +100,16 @@ class GuruController extends Controller
                 $user->save();
             }
 
-            $attributes = collect($data)->except('avatar', 'password', 'email', 'username')->all();
+            $attributes = collect($data)->except('avatar', 'password', 'email', 'username', 'mapel_ids')->all();
             if ($request->hasFile('avatar') && $user) {
                 Avatar::delete('guru', $user->email, $guru->avatar);
                 $attributes['avatar'] = Avatar::store($request->file('avatar'), 'guru', $user->email);
             }
 
             $guru->update($attributes);
+            if ($guru->tetapkanMapel($data['mapel_ids'], $data['mapel_id']) && ! $guru->wasChanged()) {
+                $guru->touch(); // mapel yang diampu berubah: kabari E-Learning (webhook)
+            }
         });
 
         return response()->json(['message' => 'Data guru berhasil diperbarui.']);
@@ -117,6 +126,11 @@ class GuruController extends Controller
         $jadwal = Jadwal::where('guru_id', $guru->id)->count();
         if ($jadwal) {
             return response()->json(['message' => "Tidak dapat dihapus: guru ini masih tercatat mengajar di {$jadwal} jadwal pelajaran. Ubah atau hapus jadwalnya dulu."], 409);
+        }
+
+        $tugas = \App\TugasMengajar::where('guru_id', $guru->id)->count();
+        if ($tugas) {
+            return response()->json(['message' => "Tidak dapat dihapus: guru ini masih ditugaskan mengajar di {$tugas} rombel (menu Tugas Mengajar). Pindahkan tugasnya dulu."], 409);
         }
 
         DB::transaction(function () use ($guru, $user) {
@@ -136,14 +150,18 @@ class GuruController extends Controller
             $request->merge(['username' => mb_strtolower(trim((string) $request->input('username')))]);
         }
 
-        return $request->validate([
+        $data = $request->validate([
             // Username untuk login. Kosong saat tambah = memakai NIP.
             'username' => ['nullable', 'string', 'min:3', 'max:50', 'regex:/^[a-z0-9._-]+$/', SekolahAktif::unik('users', 'username')->ignore($guru?->user_id)],
             // Email hanya diisi saat tambah (menjadi login); tidak bisa diubah lewat edit.
             ...($guru ? [] : ['email' => ['required', 'email', 'max:191', 'regex:/^[^\/\\\\]+$/', SekolahAktif::unik('users', 'email')]]),
             'nip_guru' => ['required', 'string', 'max:100', SekolahAktif::unik('guru', 'nip_guru')->ignore($guru?->id)],
             'nama_guru' => ['required', 'string', 'min:2', 'max:200'],
-            'mapel_id' => ['required', 'integer', SekolahAktif::ada('mapel')],
+            // Mapel yang diampu: banyak (mapel_ids) dengan satu mapel utama. mapel_id lama tetap diterima sebagai satu mapel utama.
+            'mapel_id' => ['required_without:mapel_ids', 'nullable', 'integer', SekolahAktif::ada('mapel')],
+            'mapel_ids' => ['required_without:mapel_id', 'nullable', 'array', 'min:1', 'max:30'],
+            'mapel_ids.*' => ['integer', 'distinct', SekolahAktif::ada('mapel')],
+            'mapel_utama_id' => ['nullable', 'integer'],
             'jenis_kelamin' => ['required', Rule::in(['Laki-Laki', 'Perempuan'])],
             'no_hp' => ['required', 'string', 'max:100'],
             'tanggal_lahir' => ['required', 'date', 'before:today'],
@@ -155,10 +173,21 @@ class GuruController extends Controller
             'nip_guru' => 'NIP',
             'nama_guru' => 'nama guru',
             'mapel_id' => 'mata pelajaran',
+            'mapel_ids' => 'mata pelajaran',
             'jenis_kelamin' => 'jenis kelamin',
             'no_hp' => 'nomor HP',
             'tanggal_lahir' => 'tanggal lahir',
             'avatar' => 'foto',
         ]);
+
+        // Daftar mapel dan mapel utama (yang diminta, atau mapel_id lama, atau yang pertama).
+        $ids = array_values(array_unique(array_map('intval', $data['mapel_ids'] ?? [(int) $data['mapel_id']])));
+        $utama = (int) ($data['mapel_utama_id'] ?? $data['mapel_id'] ?? $ids[0]);
+        if (! in_array($utama, $ids, true)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['mapel_utama_id' => 'Mapel utama harus salah satu mapel yang diampu.']);
+        }
+        unset($data['mapel_utama_id']);
+
+        return ['mapel_ids' => $ids, 'mapel_id' => $utama] + $data;
     }
 }

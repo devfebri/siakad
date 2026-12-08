@@ -104,7 +104,13 @@ class AksesSekolah
 
                 continue;
             }
-            if ((! isset($item['modul']) || self::modul($item['modul'])) && (($item['syarat'] ?? null) !== 'elearning' || Integrasi::alamatElearning())) {
+            $syarat = match ($item['syarat'] ?? null) {
+                'elearning' => (bool) Integrasi::alamatElearning(),
+                'ruang_hadir' => RuangHadir::url() !== null,
+                'setup_belum' => ! \App\Setting::get('setup_selesai'),
+                default => true,
+            };
+            if ($syarat && (! isset($item['modul']) || self::modul($item['modul']))) {
                 $hasil[] = $item;
             }
         }

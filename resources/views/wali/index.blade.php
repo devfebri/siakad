@@ -18,6 +18,7 @@
                             <td>
                                 @if ($s['kehadiran']['persen'] === null) <span class="text-slate-400">-</span>
                                 @else {{ number_format($s['kehadiran']['persen'], 0) }}% <span class="text-xs text-slate-500">(S {{ $s['kehadiran']['sakit'] }} · I {{ $s['kehadiran']['izin'] }} · A {{ $s['kehadiran']['alpa'] }})</span>
+                                    @if ($s['ruangHadir'])<x-admin.label-ruang-hadir class="ml-1">{{ $s['ruangHadir'] }} via Ruang Hadir</x-admin.label-ruang-hadir>@endif
                                 @endif
                             </td>
                             <td>{{ $s['rata'] === null ? '-' : number_format($s['rata'], 1, ',', '.') }}</td>

@@ -15,7 +15,7 @@
             <tbody>
                 @forelse ($baris as $b)
                     <tr>
-                        <td class="font-semibold"><a href="{{ url('kepsek/kelas/open/'.$b['kelas']->id) }}">{{ $b['kelas']->nama_kelas }}</a></td>
+                        <td class="font-semibold"><a href="{{ url('kepsek/kelas/open/'.$b['kelas']->id) }}">{{ $b['kelas']->nama_kelas }}</a> @if ($b['ruang_hadir'])<x-admin.label-ruang-hadir class="ml-1">{{ $b['ruang_hadir'] }} via Ruang Hadir</x-admin.label-ruang-hadir>@endif</td>
                         <td class="text-slate-600">{{ $b['kelas']->wali?->nama_guru ?? '-' }}</td>
                         <td>{{ $b['kelas']->anggota_count }}</td>
                         <td>{{ $b['hadir'] }}</td><td>{{ $b['izin'] }}</td><td>{{ $b['sakit'] }}</td><td>{{ $b['alpa'] }}</td>

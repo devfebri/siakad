@@ -45,6 +45,34 @@ Satu instalasi melayani banyak sekolah. Sekolah dikenali dari alamat: domain kus
 
 **Proses tahunan**: menu *Proses Tahunan* (admin) membuka tahun ajaran baru berstatus Draf dengan rombel salinan (opsional wali kelas dan jadwal). Wali kelas mengusulkan naik/tinggal/lulus per siswa (*Usulan Kenaikan*); admin memproses per rombel atau per siswa (naik ke tingkat berikutnya dengan paralel yang sama, tinggal di tingkat sama, tingkat akhir lulus/tidak lulus dengan nomor ijazah). Aktivasi ditolak selama masih ada siswa belum diproses; saat aktif, tahun ajaran lama otomatis *Ditutup* (baca-saja untuk jadwal, absensi, nilai, dan rombelnya), lulusan masuk *Data Alumni* (filter angkatan, pencarian, ekspor Excel), dan akun siswa serta akun orang tua tanpa anak aktif dinonaktifkan. Selama Draf semua proses bisa dibatalkan. Aksi penting dicatat di `log_aktivitas` per sekolah. Data contoh: `php artisan db:seed --class=ProsesTahunanSeeder`.
 
+## Menjalankan bersama Ruang Hadir di lokal
+Ruang Hadir (`../Presensi`) memakai **database dan session yang sama** dengan SIAKAD.
+
+1. Buat dua virtual host di Laragon: `smpn1.ruangsekolah.test` ke folder `SIAKAD/public`, dan `hadir.ruangsekolah.test` ke folder `Presensi/public`. Pastikan ada sekolah dengan subdomain `smpn1`.
+2. Isi `.env` SIAKAD:
+   ```
+   SEKOLAH_DOMAIN_UTAMA=ruangsekolah.test
+   RUANG_HADIR_URL=http://hadir.ruangsekolah.test
+   SESSION_COOKIE=ruangsekolah_session
+   SESSION_DRIVER=database
+   ```
+3. **`APP_KEY` Ruang Hadir harus sama persis dengan SIAKAD**, karena cookie session dienkripsi dengan kunci ini. Samakan juga `DB_*`, `SESSION_*`, dan `SEKOLAH_DOMAIN_UTAMA`.
+4. Jalankan `php artisan migrate` dan `php artisan config:clear`.
+
+**Mengganti nama atau domain cookie membuat semua pengguna logout satu kali.** Lakukan di luar jam sibuk.
+
+**Domain cookie** ditentukan per request: `.{SEKOLAH_DOMAIN_UTAMA}` untuk domain utama dan subdomainnya, kosong untuk domain kustom, localhost, atau IP. `SESSION_DOMAIN` diabaikan. Di domain kustom, session tidak dibagikan: tombol Ruang Hadir mengarah ke `hadir.{domain utama}`, lalu pengguna masuk sekali lagi di `{subdomain}.{domain utama}/login?redirect=...`.
+
+**Login dan logout**: `/login?redirect=<alamat>` dan `POST /logout` dengan isian `redirect` hanya menerima alamat yang skema, host, dan port-nya sama dengan `RUANG_HADIR_URL`.
+
+**Aturan tabel `absensi`** (wajib dipatuhi Ruang Hadir, karena database tidak menegakkannya sendiri):
+- Baris baru ditulis dengan `sumber = 'ruang_hadir'`, lengkap dengan `sekolah_id`, `kelas_id`, dan `semester_id` (observer SIAKAD tidak berjalan). Satu siswa hanya satu baris per tanggal (indeks unik `siswa_id, tanggal`).
+- Jangan menimpa baris `sumber = 'manual'`: setiap perubahan harus memakai syarat `where sumber = 'ruang_hadir'`, dan penyisipan harus mengabaikan baris yang sudah ada (jangan `upsert` tanpa syarat).
+- Jangan mengisi atau mengosongkan `notifikasi_wa_at`; kolom itu milik command `absensi:kabari-ruang-hadir` (tiap 10 menit lewat `schedule:run`, hanya baris alpa maksimal 2 hari ke belakang).
+- Hormati kunci periode: jangan menulis pada tahun ajaran yang sudah ditutup.
+
+**Pemisahan sekolah di Ruang Hadir**: cookie berlaku untuk semua subdomain, jadi Ruang Hadir **wajib** memeriksa bahwa `users.sekolah_id` sama dengan sekolah pada alamat `/{subdomain}/`, serta menolak akun `aktif = false`.
+
 ## Konsultasi Online (live chat)
 Widget chat di situs publik (jQuery + AJAX, polling) dan panel petugas di admin (menu **Konsultasi Online**: Percakapan Langsung, Riwayat, Statistik, Pengaturan). Fitur: antrian dengan estimasi waktu tunggu, pembagian otomatis ke petugas, notifikasi browser, email berantrian, lampiran jpg/png/pdf (maks 5 MB), riwayat dengan tautan unik, PDF dan Excel, rating, chatbot FAQ di luar jam layanan, serta statistik.
 
@@ -109,6 +137,30 @@ Catatan: pastikan server meneruskan `Host` asli ke aplikasi (aplikasi mengenali 
 ## Impor data dari Excel
 
 Menu **Impor Data** (admin) menerima guru, siswa, dan orang tua dari `.xlsx`/`.csv`. Template bisa diunduh dari menu itu (orang tua sudah berisi lembar *Daftar Siswa* berisi NISN sekolah), atau ambil salinan umum di [docs/templat-impor/](docs/templat-impor/). Baris ke-2 template adalah contoh (berawalan CONTOH) dan otomatis dilewati. Salinan umum dibuat ulang dengan `Impor::template($jenis, $path, false)` bila kolom berubah.
+
+## Penjadwalan (kurikulum, tugas mengajar, jadwal)
+
+Alur kerja admin (menu **Penjadwalan**; Kepala Sekolah melihat baca-saja):
+
+1. **Struktur Kurikulum** — jam pelajaran (JP) per minggu tiap mapel per tingkat, per tahun ajaran. Bisa disalin dari tahun sebelumnya.
+2. **Tugas Mengajar** — siapa mengajar mapel apa di rombel mana pada semester itu (beserta JP). Guru boleh mengampu banyak mapel (`guru_mapel`).
+3. **Jam Pelajaran** — templat jam (mis. Normal, Jumat) dan slot-slotnya, termasuk istirahat.
+4. **Susun Jadwal** — draf per rombel/guru. Bentrok guru, ruang dan jam di luar ketersediaan guru langsung diperingatkan.
+5. **Terbitkan** — pratinjau (ditambah/diakhiri/tetap, JP belum terjadwal), lalu terbitkan dengan **tanggal berlaku**. Jadwal lama tidak dihapus, hanya diakhiri (`berlaku_sampai`); guru diberi tahu lewat notifikasi dan WhatsApp.
+
+Hari sekolah, durasi JP dan target JP guru ada di **Pengaturan Situs → Penjadwalan**.
+
+Sekolah yang sudah punya jadwal sebelum fitur ini: jalankan sekali (aman diulang, tidak mengubah jadwal yang berlaku)
+
+```bash
+php artisan jadwal:bangun-tugas-mengajar                    # semua sekolah aktif, semester aktif
+php artisan jadwal:bangun-tugas-mengajar --sekolah=smpn1    # satu sekolah (subdomain)
+php artisan jadwal:bangun-tugas-mengajar --semester=3
+```
+
+Tombol **Bangun draf dari jadwal lama** di tab Terbitkan melakukan hal yang sama untuk satu sekolah. Jangan menerbitkan sebelum draf dibangun, karena jadwal lama yang tidak ada di draf akan diakhiri.
+
+**Untuk aplikasi lain (Ruang Hadir)**: baca jadwal lewat `GET /api/v1/jadwal` (lihat [docs/api.md](docs/api.md)) dan jangan lagi mengambil semua baris tabel `jadwal`. Syarat berlaku pada tanggal `T`: `(berlaku_mulai IS NULL OR berlaku_mulai <= T) AND (berlaku_sampai IS NULL OR berlaku_sampai >= T)`. Di dalam aplikasi ini gunakan scope `Jadwal::berlakuPada($tgl)` / `berlakuSekarang()`.
 
 ## Pengujian
 ```bash

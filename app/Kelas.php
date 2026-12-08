@@ -51,6 +51,11 @@ class Kelas extends Model
         return $this->hasMany(Jadwal::class);
     }
 
+    public function tugasMengajar()
+    {
+        return $this->hasMany(TugasMengajar::class, 'rombel_id');
+    }
+
     /** Rombel pada tahun ajaran aktif. */
     public function scopeTahunAktif(Builder $query): Builder
     {

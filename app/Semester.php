@@ -40,7 +40,8 @@ class Semester extends Model
 
     public function dipakai(): bool
     {
-        return Jadwal::where('semester_id', $this->id)->exists() || Nilai::where('semester_id', $this->id)->exists() || Absensi::where('semester_id', $this->id)->exists();
+        return Jadwal::where('semester_id', $this->id)->exists() || Nilai::where('semester_id', $this->id)->exists() || Absensi::where('semester_id', $this->id)->exists()
+            || TugasMengajar::where('semester_id', $this->id)->exists() || JadwalDraf::where('semester_id', $this->id)->exists();
     }
 
     public static function untukTanggal($tanggal): ?self

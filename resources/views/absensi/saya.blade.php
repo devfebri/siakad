@@ -24,7 +24,7 @@
                     <thead><tr><th>Tanggal</th><th>Status</th><th>Keterangan</th></tr></thead>
                     <tbody>
                         <template x-for="d in data.daftar" :key="d.tanggal">
-                            <tr><td x-text="d.tanggal"></td><td><span class="badge" :class="'badge-' + d.badge" x-text="d.status"></span></td><td class="text-slate-500" x-text="d.keterangan || '-'"></td></tr>
+                            <tr><td x-text="d.tanggal"></td><td><span class="badge" :class="'badge-' + d.badge" x-text="d.status"></span> <x-admin.label-ruang-hadir x-show="d.sumber === 'ruang_hadir'" class="ml-1" /></td><td class="text-slate-500" x-text="d.keterangan || '-'"></td></tr>
                         </template>
                         <tr x-show="data.daftar.length === 0"><td colspan="3" class="py-10 text-center text-slate-500">Belum ada data kehadiran bulan ini.</td></tr>
                     </tbody>

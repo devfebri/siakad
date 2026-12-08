@@ -9,6 +9,7 @@ use App\Nilai;
 use App\Siswa;
 use App\Semester;
 use App\Support\Akademik;
+use App\Support\MapelGuru;
 use App\TahunAjaran;
 use App\Support\Rapor;
 use Illuminate\Contracts\View\View;
@@ -25,7 +26,8 @@ class NilaiController extends Controller
         $user = auth()->user();
         $mapel = Mapel::orderBy('mapel_nama')->get(['id', 'mapel_nama']);
         if ($user->panel === 'guru') {
-            $mapel = $mapel->where('id', $user->guru?->mapel_id)->values();
+            // tugas mengajar semester aktif, lalu mapel yang diampu, lalu guru.mapel_id (lihat MapelGuru)
+            $mapel = $mapel->whereIn('id', $user->guru ? MapelGuru::idMapel($user->guru, Akademik::semesterAktif()) : [])->values();
         }
 
         return view('nilai.index', [
@@ -44,7 +46,7 @@ class NilaiController extends Controller
             'mapel_id' => ['required', 'integer', SekolahAktif::ada('mapel')],
             'jenis' => ['required', Rule::in(array_keys(Nilai::jenis()))],
         ]);
-        $this->pastikanBolehMenilai((int) $data['mapel_id']);
+        $this->pastikanBolehMenilai((int) $data['mapel_id'], (int) $data['kelas_id']);
 
         $periode = Akademik::aktif();
         $ada = Nilai::where('mapel_id', $data['mapel_id'])->where('jenis', $data['jenis'])
@@ -66,7 +68,7 @@ class NilaiController extends Controller
             'items.*.siswa_id' => ['required', 'integer', 'distinct'],
             'items.*.nilai' => ['nullable', 'numeric', 'between:0,100'],
         ], ['items.*.nilai.between' => 'Nilai harus antara 0 dan 100.'], ['items.*.nilai' => 'nilai']);
-        $this->pastikanBolehMenilai((int) $data['mapel_id']);
+        $this->pastikanBolehMenilai((int) $data['mapel_id'], (int) $data['kelas_id']);
 
         $semesterId = Akademik::semesterAktif()->id;
         $valid = Siswa::where('kelas_id', $data['kelas_id'])->pluck('id')->flip();
@@ -138,9 +140,14 @@ class NilaiController extends Controller
         ]);
     }
 
-    private function pastikanBolehMenilai(int $mapelId): void
+    /** Admin bebas. Guru: mapel yang ia ajar di rombel itu (tugas mengajar), atau mapel yang ia ampu bila belum punya tugas semester ini. */
+    private function pastikanBolehMenilai(int $mapelId, int $rombelId): void
     {
         $user = auth()->user();
-        abort_unless($user->punyaPeran('admin') || ($user->guru && $user->guru->mapel_id === $mapelId), 403, 'Anda hanya dapat menilai mata pelajaran Anda sendiri.');
+        abort_unless(
+            $user->punyaPeran('admin') || ($user->guru && MapelGuru::boleh($user->guru, $mapelId, Akademik::semesterAktif(), $rombelId)),
+            403,
+            'Anda hanya dapat menilai mata pelajaran yang Anda ajar.',
+        );
     }
 }

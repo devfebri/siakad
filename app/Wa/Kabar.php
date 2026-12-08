@@ -55,6 +55,18 @@ class Kabar
         });
     }
 
+    // ------------------------------------------------------------ jadwal mengajar berubah (ke guru)
+
+    public static function jadwalBerubah(\App\Guru $guru, \Illuminate\Support\Carbon $mulai, int $logId): void
+    {
+        $sekolahId = $guru->sekolah_id ?? SekolahAktif::instance()->id();
+        if (! $sekolahId || ! Wa::pengaturanAktif($sekolahId) || blank($guru->no_hp)) {
+            return;
+        }
+
+        Wa::kabari('jadwal_berubah', 'jadwal:'.$logId.':'.$guru->id, $guru->no_hp, ['nama_guru' => $guru->nama_guru, 'tanggal' => $mulai->translatedFormat('d F Y')], $sekolahId);
+    }
+
     // ------------------------------------------------------------ tagihan terbit (satu pesan per siswa per pembuatan)
 
     /** @param Collection<int, Tagihan> $baru tagihan yang baru dibuat */

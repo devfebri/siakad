@@ -29,9 +29,11 @@ Alamat dasar: `{alamat-sekolah}/api/v1`. Semua balasan JSON.
 | `GET /rombel` | rombongan belajar (kelas per tahun ajaran) | `tahun_ajaran_id`, `tingkat` |
 | `GET /rombel-siswa` | keanggotaan siswa per rombel | `rombel_id`, `siswa_id`, `tahun_ajaran_id` |
 | `GET /mapel` | mata pelajaran | - |
-| `GET /guru` | guru | `mapel_id` |
+| `GET /guru` | guru. `mapel_id` = mapel utama; `mapel_ids` = semua mapel yang diampu | `mapel_id` |
 | `GET /siswa` | siswa | `rombel_id`, `status` |
-| `GET /jadwal` | jadwal pelajaran | `rombel_id`, `guru_id`, `mapel_id`, `semester_id` |
+| `GET /jadwal` | jadwal pelajaran yang **berlaku**. Tiap baris punya `berlaku_mulai` dan `berlaku_sampai` (boleh `null` = tanpa batas) | `rombel_id`, `guru_id`, `mapel_id`, `semester_id`, `tanggal` (`Y-m-d`, bawaan hari ini), `semua=1` (termasuk yang sudah berakhir atau belum berlaku) |
+
+Jadwal sebuah baris berlaku pada tanggal `T` bila `(berlaku_mulai IS NULL OR berlaku_mulai <= T) AND (berlaku_sampai IS NULL OR berlaku_sampai >= T)`. Saat jadwal baru diterbitkan, baris lama tidak dihapus: `berlaku_sampai`-nya diisi sehari sebelum tanggal berlaku jadwal baru, sehingga riwayat tetap ada.
 
 Parameter umum untuk daftar:
 
@@ -63,6 +65,8 @@ Isi (JSON):
 ```
 
 `event` = `<sumber>.<created|updated|deleted>` dengan `<sumber>` seperti nama endpoint (`siswa`, `guru`, `rombel`, `rombel-siswa`, `jadwal`, `mapel`, `tahun-ajaran`). Untuk `deleted`, `data` hanya `{"id": …}`. Bentuk `data` sama dengan isi endpoint API.
+
+Khusus `jadwal`: karena jadwal yang diganti tidak dihapus melainkan diakhiri, baris yang `berlaku_sampai`-nya sudah lewat dikabarkan sebagai `jadwal.deleted` (artinya "tidak berlaku lagi", bukan terhapus dari database). Baris pengganti dikabarkan sebagai `jadwal.created`. Bila perlu riwayat, ambil `GET /jadwal?semua=1`.
 
 Header:
 
