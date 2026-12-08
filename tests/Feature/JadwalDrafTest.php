@@ -108,6 +108,7 @@ class JadwalDrafTest extends TestCase
 
     public function test_hari_tanpa_template_dan_bukan_hari_sekolah_ditolak(): void
     {
+        config(['akademik.hari_sekolah' => 5]);
         $this->simpan($this->mtkA, 6, 1)->assertStatus(422)->assertJsonPath('errors.jam_ke_mulai.0', fn ($m) => str_contains($m, 'bukan hari sekolah'));
 
         config(['akademik.hari_sekolah' => 6]);
@@ -216,6 +217,7 @@ class JadwalDrafTest extends TestCase
 
     public function test_ketersediaan_guru_disimpan_dihapus_dan_divalidasi(): void
     {
+        config(['akademik.hari_sekolah' => 5]);
         $data = ['semester_id' => $this->semester->id, 'guru_id' => $this->budi->id, 'hari' => 3, 'mulai' => '09:00', 'selesai' => '11:00', 'keterangan' => 'SMPN 2'];
 
         $id = $this->postJson('/admin/susun-jadwal/ketersediaan', $data)->assertCreated()->json('item.id');

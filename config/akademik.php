@@ -11,7 +11,7 @@ return [
     'durasi_jenjang' => ['SD' => 35, 'MI' => 35, 'SMP' => 40, 'MTs' => 40, 'SMA' => 45, 'SMK' => 45, 'MA' => 45],
     'durasi_bawaan' => 40,
 
-    'hari_sekolah' => 5,        // 5 = Senin–Jumat, 6 = Senin–Sabtu, 7 = Senin–Minggu
+    'hari_sekolah' => 7,        // 5 = Senin–Jumat, 6 = Senin–Sabtu, 7 = Senin–Minggu
     'jam_masuk' => '07:00',
     'tampil_beban' => true,
     'target_jp_min' => 24,

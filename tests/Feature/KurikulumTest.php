@@ -213,7 +213,7 @@ class KurikulumTest extends TestCase
 
     public function test_bawaan_pengaturan_sesuai_ketentuan(): void
     {
-        $this->assertSame([1, 2, 3, 4, 5], PengaturanAkademik::hariSekolah());
+        $this->assertSame([1, 2, 3, 4, 5, 6, 7], PengaturanAkademik::hariSekolah());
         $this->assertSame('07:00', PengaturanAkademik::jamMasuk());
         $this->assertTrue(PengaturanAkademik::tampilBeban());
         $this->assertSame([24, 40, 3, 'sesuai_mapel'], [PengaturanAkademik::targetJpMin(), PengaturanAkademik::batasJpMaks(), PengaturanAkademik::maksJpPerHari(), PengaturanAkademik::modePilihGuru()]);
