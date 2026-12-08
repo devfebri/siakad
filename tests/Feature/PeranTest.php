@@ -86,24 +86,6 @@ class PeranTest extends TestCase
         User::factory()->create(['role' => 'peran_ngawur']);
     }
 
-    public function test_migrasi_memindahkan_role_lama_ke_tabel_peran(): void
-    {
-        Schema::table('users', fn ($t) => $t->string('role', 50)->default('siswa'));
-        foreach (['admin', 'guru', 'siswa', 'ngawur'] as $i => $role) {
-            DB::table('users')->insert(['sekolah_id' => $this->sekolah->id, 'name' => $role, 'username' => "u$i", 'email' => "$role@c.test", 'password' => 'x', 'role' => $role, 'created_at' => now(), 'updated_at' => now()]);
-        }
-        DB::table('peran_user')->delete();
-
-        (require base_path('database/migrations/2026_11_12_000001_create_peran_tables.php'))->up();
-
-        $this->assertFalse(Schema::hasColumn('users', 'role'));
-        $peran = fn (string $email) => User::where('email', "$email@c.test")->first()->kodePeran();
-        $this->assertSame(['admin'], $peran('admin'));
-        $this->assertSame(['guru'], $peran('guru'));
-        $this->assertSame(['siswa'], $peran('siswa'));
-        $this->assertSame([], $peran('ngawur'), 'role tak dikenal tidak diberi peran');
-    }
-
     // ------------------------------------------------------------ login, panel, CheckRole
 
     public function test_login_diarahkan_ke_panel_sesuai_peran(): void

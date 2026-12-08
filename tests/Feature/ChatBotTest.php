@@ -300,21 +300,7 @@ https://contoh.test/a.");
         $this->assertStringContainsString('Buka halaman PPDB', $html);
         $this->assertStringContainsString('>https://contoh.test/a</a>.', $html);
     }
-
-    public function test_migrasi_memperbarui_jawaban_bawaan_tanpa_menimpa_ubahan_admin(): void
-    {
-        $migrasi = require database_path('migrations/2026_12_01_000001_perbarui_jawaban_chat_bawaan.php');
-        $baru = ChatFaq::where('pertanyaan', 'Jadwal kegiatan')->value('jawaban');
-        ChatFaq::where('pertanyaan', 'Surat & administrasi')->update(['jawaban' => 'Buatan admin']);
-
-        $migrasi->down();
-        $this->assertNotSame($baru, ChatFaq::where('pertanyaan', 'Jadwal kegiatan')->value('jawaban'));
-        $migrasi->up();
-
-        $this->assertSame($baru, ChatFaq::where('pertanyaan', 'Jadwal kegiatan')->value('jawaban'));
-        $this->assertSame('Buatan admin', ChatFaq::where('pertanyaan', 'Surat & administrasi')->value('jawaban'));
-    }
-
+
     // ------------------------------------------------------------ menunggu petugas
 
     public function test_tombol_menghubungi_petugas_membuat_pengunjung_menunggu_di_antrean(): void

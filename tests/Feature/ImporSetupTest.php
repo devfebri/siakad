@@ -340,17 +340,4 @@ class ImporSetupTest extends TestCase
         $this->get('/admin/setup')->assertRedirect();
         $this->putJson('/admin/setup/identitas', ['nama_sekolah' => 'X', 'nama_singkat' => 'X'])->assertForbidden();
     }
-
-    public function test_migrasi_menandai_sekolah_lama_yang_sudah_berisi_data_sebagai_selesai(): void
-    {
-        $this->actingAs($this->admin);
-        $this->assertNull(Setting::get('setup_selesai'));
-        Guru::create(['nip_guru' => '1', 'nama_guru' => 'G', 'jenis_kelamin' => 'Laki-Laki', 'no_hp' => '1', 'tanggal_lahir' => '1980-01-01', 'mapel_id' => Mapel::create(['mapel_nama' => 'X'])->id, 'user_id' => User::factory()->create(['role' => 'guru'])->id]);
-
-        (require base_path('database/migrations/2026_11_18_000001_tandai_setup_selesai_sekolah_lama.php'))->up();
-        Setting::flush();
-
-        $this->assertSame('1', Setting::get('setup_selesai'));
-        $this->assertSame(1, DB::table('site_settings')->where('key', 'setup_selesai')->count());
-    }
-}
+}

@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 class Sekolah extends Model
 {
     public const STATUS = ['aktif' => 'Aktif', 'nonaktif' => 'Nonaktif'];
-    public const JENJANG = ['SD', 'SMP', 'SMA', 'SMK', 'MI', 'MTs', 'MA', 'Lainnya'];
+    public const JENJANG = ['SD', 'SMP', 'SMA', 'SMK', 'MI', 'MTs', 'MA', 'Pesantren', 'Lainnya'];
 
     /** Subdomain yang tidak boleh dipakai sekolah (alamat milik platform). */
     public const SUBDOMAIN_DICADANGKAN = ['www', 'platform', 'admin', 'api', 'mail', 'app', 'daftar', 'produk', 'login', 'elearning', 'hadir', 'static', 'cdn', 'ftp', 'smtp'];

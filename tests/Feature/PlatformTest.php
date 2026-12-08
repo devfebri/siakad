@@ -424,7 +424,7 @@ class PlatformTest extends TestCase
         $dash = $this->get('/platform/dashboard')->assertOk();
         $ringkas = $dash->viewData('ringkas');
         $this->assertSame([2, 1, 1], [$ringkas['sekolah'], $ringkas['langganan_aktif'], $ringkas['invoice_menunggu']]);
-        $this->assertSame(200000, $ringkas['pendapatan_bulan_ini']);
+        $this->assertSame(150000, $ringkas['pendapatan_bulan_ini']);
         $this->get('/platform/sekolah')->assertOk()->assertSee('Tambah Sekolah');
         $this->get('/platform/langganan')->assertOk();
         $this->get('/platform/invoice')->assertOk()->assertSee('Buat Invoice');

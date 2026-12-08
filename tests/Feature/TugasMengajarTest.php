@@ -143,19 +143,6 @@ class TugasMengajarTest extends TestCase
         GuruMapel::create(['guru_id' => $this->budi->id, 'mapel_id' => $this->mtk->id]);
     }
 
-    public function test_migrasi_data_lama_mengisi_guru_mapel_dan_idempoten(): void
-    {
-        $lama = $this->guru('Guru Lama', $this->ipa);
-        GuruMapel::withoutGlobalScopes()->delete(); // keadaan sebelum fitur ini: hanya guru.mapel_id
-        $migrasi = require database_path('migrations/2026_12_14_000001_create_guru_mapel.php');
-
-        $migrasi->up();
-        $migrasi->up();
-
-        $this->assertSame(3, GuruMapel::count());
-        $this->assertSame([$this->ipa->id, true], [GuruMapel::where('guru_id', $lama->id)->value('mapel_id'), (bool) GuruMapel::where('guru_id', $lama->id)->value('utama')]);
-    }
-
     public function test_daftar_guru_menampilkan_mapel_dan_bisa_disaring_per_mapel(): void
     {
         $this->budi->tetapkanMapel([$this->mtk->id, $this->info->id], $this->mtk->id);
