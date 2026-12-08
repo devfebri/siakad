@@ -32,7 +32,7 @@ class JamPelajaranController extends Controller
             'semua' => $semua,
             'tahun' => $tahun,
             'templates' => $tahun ? $this->templates($tahun) : [],
-            'hari' => array_intersect_key(Jadwal::HARI, array_flip(PengaturanAkademik::hariSekolah())),
+            'hari' => Jadwal::HARI,
             'bawaan' => ['jam_masuk' => PengaturanAkademik::jamMasuk(), 'durasi' => PengaturanAkademik::durasiJp()],
             'tertutup' => (bool) $tahun?->isDitutup(),
         ]);
@@ -134,7 +134,7 @@ class JamPelajaranController extends Controller
             'tahun_ajaran_id' => $tahun ? ['nullable'] : ['required', 'integer', SekolahAktif::ada('tahun_ajaran')],
             'nama' => ['required', 'string', 'max:60'],
             'hari' => ['required', 'array', 'min:1'],
-            'hari.*' => ['integer', 'distinct', 'in:'.implode(',', PengaturanAkademik::hariSekolah())],
+            'hari.*' => ['integer', 'distinct', 'in:'.implode(',', array_keys(Jadwal::HARI))],
             'slots' => ['required', 'array', 'min:1'],
         ], [
             'hari.required' => 'Pilih minimal satu hari untuk template ini.',

@@ -159,26 +159,22 @@ class JamPelajaranTest extends TestCase
         $this->putJson("/admin/jam-pelajaran/{$jumat->id}", $this->payload(['nama' => 'Jumat baru', 'hari' => [5]]))->assertOk(); // hari sendiri tidak dianggap bentrok
     }
 
-    public function test_hari_harus_hari_sekolah_dan_isian_divalidasi(): void
+    public function test_hari_harus_senin_sampai_minggu_dan_isian_divalidasi(): void
     {
         $this->actingAs($this->admin());
 
-        $this->postJson('/admin/jam-pelajaran', $this->payload(['hari' => [6]]))->assertStatus(422)->assertJsonValidationErrors('hari.0'); // 5 hari sekolah
-        config(['akademik.hari_sekolah' => 6]);
-        $this->postJson('/admin/jam-pelajaran', $this->payload(['hari' => [6]]))->assertCreated();
+        $this->postJson('/admin/jam-pelajaran', $this->payload(['hari' => [8]]))->assertStatus(422)->assertJsonValidationErrors('hari.0');
+        $this->postJson('/admin/jam-pelajaran', $this->payload(['hari' => [6]]))->assertCreated(); // tidak dibatasi pengaturan hari sekolah
 
         $this->postJson('/admin/jam-pelajaran', $this->payload(['nama' => '', 'hari' => [1]]))->assertStatus(422)->assertJsonValidationErrors('nama');
         $this->postJson('/admin/jam-pelajaran', $this->payload(['hari' => []]))->assertStatus(422)->assertJsonValidationErrors('hari');
         $this->postJson('/admin/jam-pelajaran', $this->payload(['hari' => [1], 'slots' => [['jenis' => 'pelajaran', 'mulai' => '08:00', 'selesai' => '07:00']]]))->assertStatus(422)->assertJsonValidationErrors('slots.0.selesai');
     }
 
-    public function test_jumat_sabtu_dan_minggu_bisa_dipakai_bila_hari_sekolah_tujuh(): void
+    public function test_jumat_sabtu_dan_minggu_bisa_dipakai_walau_hari_sekolah_lima(): void
     {
         $this->actingAs($this->admin());
 
-        $this->postJson('/admin/jam-pelajaran', $this->payload(['nama' => 'Akhir pekan', 'hari' => [7]]))->assertStatus(422)->assertJsonValidationErrors('hari.0');
-        config(['akademik.hari_sekolah' => 7]);
-        $this->assertSame([1, 2, 3, 4, 5, 6, 7], \App\Support\PengaturanAkademik::hariSekolah());
         $this->postJson('/admin/jam-pelajaran', $this->payload(['nama' => 'Akhir pekan', 'hari' => [6, 7]]))->assertCreated();
         $this->get('/admin/jam-pelajaran')->assertOk()->assertSee('Minggu');
     }
