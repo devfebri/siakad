@@ -35,7 +35,7 @@
             <x-admin.field name="status" id="p_status" label="Status awal" as="select">
                 @foreach (\App\PpdbPendaftar::STATUS as $key => $s)<option value="{{ $key }}">{{ $s['label'] }}</option>@endforeach
             </x-admin.field>
-            <x-admin.field name="berkas" id="p_berkas" label="Berkas pendukung" type="file" class="sm:col-span-2" accept="application/pdf,image/jpeg,image/png" optional hint="PDF/JPG/PNG, maks. 2 MB." />
+            <x-admin.field name="berkas" id="p_berkas" label="Berkas pendukung" type="file" class="sm:col-span-2" accept="application/pdf,image/jpeg,image/png" optional hint="PDF/JPG/PNG, maks. 5 MB." />
             <x-admin.field name="catatan" id="p_catatan" label="Catatan" as="textarea" rows="2" class="sm:col-span-2" maxlength="1000" optional />
         </div>
         <div class="flex justify-end gap-2 border-t border-slate-100 px-5 py-3">

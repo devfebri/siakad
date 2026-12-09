@@ -30,7 +30,7 @@ class PpdbPublikController extends Controller
             return back()->withInput()->with('error', 'Pendaftaran PPDB sedang tidak dibuka.');
         }
 
-        [$aturan, $pesan, $atribut] = PpdbPendaftar::aturan();
+        [$aturan, $pesan, $atribut] = PpdbPendaftar::aturan(publik: true);
         $data = $request->validate($aturan, $pesan, $atribut);
 
         if ($request->hasFile('berkas')) {

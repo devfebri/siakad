@@ -52,7 +52,7 @@
                             <button type="button" class="btn btn-soft btn-sm w-full" :disabled="menyalin" @click="salin()"><i class="bi bi-copy"></i> Salin dari tahun ajaran sebelumnya</button>
                         </div>
                     </div>
-                    <p class="mt-3 px-1 text-xs text-slate-500">Hari yang belum dipasang ke template tidak bisa diisi jadwal. Sabtu dan Minggu muncul sebagai pilihan hari setelah diaktifkan di Pengaturan &rsaquo; Penjadwalan &rsaquo; Hari sekolah. Durasi 1 JP: <strong>{{ $bawaan['durasi'] }} menit</strong> (ubah di <a href="{{ route('admin/pengaturan', ['tab' => 'penjadwalan']) }}">Pengaturan &rsaquo; Akademik</a>).</p>
+                    <p class="mt-3 px-1 text-xs text-slate-500">Hari yang belum dipasang ke template tidak bisa diisi jadwal. Template boleh dipasang ke hari mana pun, Senin sampai Minggu. Durasi 1 JP: <strong>{{ $bawaan['durasi'] }} menit</strong> (ubah di <a href="{{ route('admin/pengaturan', ['tab' => 'penjadwalan']) }}">Pengaturan &rsaquo; Akademik</a>).</p>
                 </div>
 
                 {{-- Editor --}}

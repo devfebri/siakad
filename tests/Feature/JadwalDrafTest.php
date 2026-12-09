@@ -108,10 +108,11 @@ class JadwalDrafTest extends TestCase
 
     public function test_hari_tanpa_template_dan_bukan_hari_sekolah_ditolak(): void
     {
-        config(['akademik.hari_sekolah' => 5]);
-        $this->simpan($this->mtkA, 6, 1)->assertStatus(422)->assertJsonPath('errors.jam_ke_mulai.0', fn ($m) => str_contains($m, 'bukan hari sekolah'));
-
-        config(['akademik.hari_sekolah' => 6]);
+        // hari mana pun (Senin–Minggu) bisa dipakai, asal sudah dipasang ke template jam
+        foreach ([5, 6, 7] as $hariSekolah) {
+            config(['akademik.hari_sekolah' => $hariSekolah]);
+            $this->simpan($this->mtkA, 7, 1)->assertStatus(422)->assertJsonPath('errors.jam_ke_mulai.0', fn ($m) => str_contains($m, 'belum dipasang ke template'));
+        }
         $this->simpan($this->mtkA, 6, 1)->assertStatus(422)->assertJsonPath('errors.jam_ke_mulai.0', fn ($m) => str_contains($m, 'belum dipasang ke template'));
     }
 
@@ -224,7 +225,7 @@ class JadwalDrafTest extends TestCase
         $this->getJson("/admin/susun-jadwal/guru?semester_id={$this->semester->id}&guru_id={$this->budi->id}")->assertOk()->assertJsonPath('ketersediaan.0.mulai', '09:00')->assertJsonPath('ketersediaan.0.keterangan', 'SMPN 2');
 
         $this->postJson('/admin/susun-jadwal/ketersediaan', ['selesai' => '08:00'] + $data)->assertStatus(422)->assertJsonValidationErrors('selesai');
-        $this->postJson('/admin/susun-jadwal/ketersediaan', ['hari' => 6] + $data)->assertStatus(422)->assertJsonValidationErrors('hari'); // bukan hari sekolah
+        $this->postJson('/admin/susun-jadwal/ketersediaan', ['hari' => 8] + $data)->assertStatus(422)->assertJsonValidationErrors('hari'); // bukan hari
         $this->postJson('/admin/susun-jadwal/ketersediaan', ['guru_id' => 9999] + $data)->assertStatus(422)->assertJsonValidationErrors('guru_id');
 
         $this->deleteJson("/admin/susun-jadwal/ketersediaan/{$id}")->assertOk();

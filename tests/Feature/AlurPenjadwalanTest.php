@@ -198,6 +198,7 @@ class AlurPenjadwalanTest extends TestCase
         $t->update(['guru_id' => $this->budi->id]);
         $this->assertTrue($status()['tugas']);
 
+        config(['akademik.hari_sekolah' => 5]);
         Jam::simpan(null, $this->semester->tahun_ajaran_id, 'Sebagian', [1, 2], Jam::otomatis(['jam_masuk' => '07:00', 'durasi' => 40, 'jumlah_jam' => 4]));
         $this->assertFalse($status()['jam'], 'hari Rabu–Jumat belum punya jam');
         Jam::simpan(null, $this->semester->tahun_ajaran_id, 'Sisanya', [3, 4, 5], Jam::otomatis(['jam_masuk' => '07:00', 'durasi' => 40, 'jumlah_jam' => 4]));

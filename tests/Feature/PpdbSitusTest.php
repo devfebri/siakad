@@ -57,6 +57,7 @@ class PpdbSitusTest extends TestCase
             'nama' => 'Calon Siswa', 'jenis_kelamin' => 'Perempuan', 'tempat_lahir' => 'Jambi', 'tanggal_lahir' => '2011-05-20',
             'nisn' => '0012345678', 'asal_sekolah' => 'SMP Negeri 2', 'alamat' => 'Jl. Merdeka No. 1', 'nama_ortu' => 'Bapak Calon',
             'telepon' => '081234567890', 'email' => 'ortu@contoh.test', 'jalur' => 'Reguler', 'peminatan' => 'IPA', 'nilai_rata' => '85.5',
+            'berkas' => UploadedFile::fake()->create('persyaratan.pdf', 100, 'application/pdf'),
         ];
     }
 
@@ -131,6 +132,35 @@ class PpdbSitusTest extends TestCase
         $this->post('/ppdb', $this->formulir(['nilai_rata' => '150']))->assertSessionHasErrors('nilai_rata');
         $this->post('/ppdb', $this->formulir(['berkas' => UploadedFile::fake()->create('x.php', 5, 'text/x-php')]))->assertSessionHasErrors('berkas');
         $this->assertDatabaseCount('ppdb_pendaftar', 0);
+    }
+
+    public function test_data_akademik_dan_satu_berkas_persyaratan_wajib_maks_5_mb(): void
+    {
+        $this->bukaPpdb();
+        $dasar = $this->formulir();
+        unset($dasar['berkas']);
+
+        $this->post('/ppdb', $dasar)->assertSessionHasErrors(['berkas']);
+        foreach (['peminatan', 'nilai_rata', 'jalur', 'asal_sekolah'] as $kolom) {
+            $data = $this->formulir();
+            unset($data[$kolom]);
+            $this->post('/ppdb', $data)->assertSessionHasErrors($kolom);
+        }
+
+        // satu file PDF saja; gambar ditolak, lebih dari 5 MB ditolak
+        $this->post('/ppdb', $this->formulir(['berkas' => UploadedFile::fake()->image('kk.jpg')]))->assertSessionHasErrors('berkas');
+        $this->post('/ppdb', $this->formulir(['berkas' => UploadedFile::fake()->create('besar.pdf', 5121, 'application/pdf')]))->assertSessionHasErrors('berkas');
+        $this->assertDatabaseCount('ppdb_pendaftar', 0);
+
+        $this->post('/ppdb', $this->formulir(['berkas' => UploadedFile::fake()->create('semua.pdf', 5120, 'application/pdf')]))->assertRedirect(route('ppdb.sukses'));
+        $this->assertDatabaseCount('ppdb_pendaftar', 1);
+    }
+
+    public function test_formulir_menjelaskan_berkas_satu_pdf_5_mb(): void
+    {
+        $this->bukaPpdb();
+
+        $this->get('/ppdb')->assertOk()->assertSee('satu file PDF')->assertSee('5 MB')->assertSee('name="berkas"', false);
     }
 
     public function test_pendaftaran_dibatasi_laju(): void

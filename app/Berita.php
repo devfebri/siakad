@@ -59,6 +59,12 @@ class Berita extends Model
         ];
     }
 
+    /** Foto dan video tambahan, urut sesuai pengaturan. */
+    public function media()
+    {
+        return $this->hasMany(BeritaMedia::class)->orderBy('urutan')->orderBy('id');
+    }
+
     public function kategori()
     {
         return $this->belongsTo(Kategori::class);

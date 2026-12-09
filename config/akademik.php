@@ -8,7 +8,7 @@
 return [
     // Kosong = ikuti jenjang sekolah (lihat durasi_jenjang).
     'durasi_jp' => null,
-    'durasi_jenjang' => ['SD' => 35, 'MI' => 35, 'SMP' => 40, 'MTs' => 40, 'SMA' => 45, 'SMK' => 45, 'MA' => 45],
+    'durasi_jenjang' => ['SD' => 35, 'MI' => 35, 'SMP' => 40, 'MTs' => 40, 'SMA' => 45, 'SMK' => 45, 'MA' => 45, 'Ula' => 35, 'Wustha' => 40, 'Ulya' => 45, 'Pesantren' => 45],
     'durasi_bawaan' => 40,
 
     'hari_sekolah' => 7,        // 5 = Senin–Jumat, 6 = Senin–Sabtu, 7 = Senin–Minggu

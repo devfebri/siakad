@@ -35,8 +35,8 @@ class Tingkat
         $sekolah ??= SekolahAktif::instance()->get();
 
         return match ($sekolah?->jenjang) {
-            'SD', 'MI' => 6,
-            'SMP', 'MTs' => 9,
+            'SD', 'MI', 'Ula' => 6,
+            'SMP', 'MTs', 'Wustha' => 9,
             default => 12,
         };
     }

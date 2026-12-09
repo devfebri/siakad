@@ -60,12 +60,14 @@ class PpdbJadiSiswaTest extends TestCase
         $this->post('/ppdb', [
             'nama' => 'Pendaftar Baru', 'jenis_kelamin' => 'Laki-Laki', 'agama' => 'Kristen', 'tempat_lahir' => 'Jambi', 'tanggal_lahir' => '2012-01-01', 'asal_sekolah' => 'SD 2',
             'alamat' => 'Jl. B', 'nama_ortu' => 'Ortu', 'telepon' => '081211112222', 'jalur' => 'Reguler',
+            'peminatan' => 'IPA', 'nilai_rata' => 80, 'berkas' => \Illuminate\Http\UploadedFile::fake()->create('syarat.pdf', 50, 'application/pdf'),
         ])->assertRedirect(route('ppdb.sukses'));
         $this->assertSame('Kristen', PpdbPendaftar::where('nama', 'Pendaftar Baru')->value('agama'));
 
         $this->post('/ppdb', [
             'nama' => 'Agama Salah', 'jenis_kelamin' => 'Laki-Laki', 'agama' => 'Pagan', 'tempat_lahir' => 'Jambi', 'tanggal_lahir' => '2012-01-01', 'asal_sekolah' => 'SD 2',
             'alamat' => 'Jl. B', 'nama_ortu' => 'Ortu', 'telepon' => '081211112222', 'jalur' => 'Reguler',
+            'peminatan' => 'IPA', 'nilai_rata' => 80, 'berkas' => \Illuminate\Http\UploadedFile::fake()->create('syarat.pdf', 50, 'application/pdf'),
         ])->assertSessionHasErrors('agama');
     }
 

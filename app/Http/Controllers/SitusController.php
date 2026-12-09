@@ -130,7 +130,7 @@ class SitusController extends Controller
 
     public function beritaShow(string $slug): View
     {
-        $post = Berita::with('kategori')->where('berita_slug', $slug)->firstOrFail();
+        $post = Berita::with(['kategori', 'media'])->where('berita_slug', $slug)->firstOrFail();
         $post->increment('berita_views');
 
         return view('public.berita-show', [

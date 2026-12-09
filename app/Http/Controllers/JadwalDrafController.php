@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Guru;
+use App\Jadwal;
 use App\JadwalDraf;
 use App\KetersediaanGuru;
 use App\Kelas;
@@ -113,11 +114,11 @@ class JadwalDrafController extends Controller
         $data = $request->validate([
             'semester_id' => ['required', 'integer', SekolahAktif::ada('semester')],
             'guru_id' => ['required', 'integer', SekolahAktif::ada('guru')],
-            'hari' => ['required', 'integer', 'in:'.implode(',', PengaturanAkademik::hariSekolah())],
+            'hari' => ['required', 'integer', 'in:'.implode(',', array_keys(Jadwal::HARI))],
             'mulai' => ['required', 'date_format:H:i'],
             'selesai' => ['required', 'date_format:H:i', 'after:mulai'],
             'keterangan' => ['nullable', 'string', 'max:120'],
-        ], ['selesai.after' => 'Jam selesai harus setelah jam mulai.', 'hari.in' => 'Pilih hari sekolah.'], ['guru_id' => 'guru']);
+        ], ['selesai.after' => 'Jam selesai harus setelah jam mulai.', 'hari.in' => 'Pilih hari yang valid.'], ['guru_id' => 'guru']);
 
         $semester = Semester::findOrFail($data['semester_id']);
         Periode::pastikanTerbuka($semester);

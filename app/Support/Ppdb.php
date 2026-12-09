@@ -42,10 +42,13 @@ class Ppdb
             ->map(fn ($l) => trim($l))->filter()->values()->all();
     }
 
+    /** Zona waktu jam buka/tutup yang diketik admin. Aplikasi berjalan dalam UTC, jadi tanpa ini "07:06" dibaca 07:06 UTC (14:06 WIB). */
+    public const ZONA = 'Asia/Jakarta';
+
     private static function tanggal(mixed $value): ?Carbon
     {
         try {
-            return $value ? Carbon::parse($value) : null;
+            return $value ? Carbon::parse($value, self::ZONA) : null;
         } catch (\Throwable) {
             return null;
         }

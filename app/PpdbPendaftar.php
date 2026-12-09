@@ -32,7 +32,14 @@ class PpdbPendaftar extends Model
      *
      * @return array{0: array<string, array<int, mixed>>, 1: array<string, string>, 2: array<string, string>} [aturan, pesan, nama atribut]
      */
-    public static function aturan(): array
+    /** Batas ukuran berkas pendukung (KB). */
+    public const BERKAS_MAKS_KB = 5120;
+
+    /**
+     * @param bool $publik true = formulir calon siswa: data akademik wajib diisi dan berkas persyaratan satu file PDF.
+     *                     false = tambah manual oleh admin: data akademik boleh kosong, berkas boleh PDF/JPG/PNG.
+     */
+    public static function aturan(bool $publik = false): array
     {
         return [
             [
@@ -48,14 +55,22 @@ class PpdbPendaftar extends Model
                 'telepon' => ['required', 'string', 'regex:/^[0-9+\-\s]{8,20}$/'],
                 'email' => ['nullable', 'email', 'max:150'],
                 'jalur' => ['required', Rule::in(self::JALUR)],
-                'peminatan' => ['nullable', Rule::in(self::PEMINATAN)],
-                'nilai_rata' => ['nullable', 'numeric', 'between:0,100'],
-                'berkas' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],
+                'peminatan' => [$publik ? 'required' : 'nullable', Rule::in(self::PEMINATAN)],
+                'nilai_rata' => [$publik ? 'required' : 'nullable', 'numeric', 'between:0,100'],
+                'berkas' => $publik
+                    ? ['required', 'file', 'mimes:pdf', 'max:'.self::BERKAS_MAKS_KB]
+                    : ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:'.self::BERKAS_MAKS_KB],
             ],
             [
                 'tanggal_lahir.after' => 'Tanggal lahir tidak valid.',
                 'nisn.regex' => 'NISN harus berupa angka (8–20 digit).',
                 'telepon.regex' => 'Nomor telepon tidak valid.',
+                'berkas.required' => 'Unggah berkas persyaratan (satu file PDF).',
+                'berkas.mimes' => 'Berkas persyaratan harus berformat PDF. Gabungkan semua persyaratan menjadi satu file PDF.',
+                'berkas.max' => 'Ukuran berkas maksimal 5 MB. Perkecil file PDF Anda lalu unggah ulang.',
+                'berkas.uploaded' => 'Berkas gagal diunggah. Pastikan ukurannya tidak lebih dari 5 MB.',
+                'peminatan.required' => 'Pilih peminatan.',
+                'nilai_rata.required' => 'Nilai rata-rata rapor wajib diisi.',
             ],
             [
                 'nama' => 'nama lengkap', 'tempat_lahir' => 'tempat lahir', 'tanggal_lahir' => 'tanggal lahir', 'asal_sekolah' => 'asal sekolah',

@@ -25,9 +25,6 @@ class JadwalDrafService
         $nama = Jadwal::HARI[$hari] ?? "hari {$hari}";
         $galat = fn (string $pesan) => throw ValidationException::withMessages(['jam_ke_mulai' => $pesan]);
 
-        if (! in_array($hari, PengaturanAkademik::hariSekolah(), true)) {
-            $galat("{$nama} bukan hari sekolah (atur di Pengaturan > Akademik).");
-        }
         $slots = JamPelajaranService::slotHari($semester, $hari);
         if ($slots === null) {
             $galat("{$nama} belum dipasang ke template jam pelajaran. Atur dulu di menu Jam Pelajaran.");
@@ -51,13 +48,21 @@ class JadwalDrafService
         return ['mulai' => CekBentrokJadwal::detik($awal->mulai_hm), 'selesai' => CekBentrokJadwal::detik($akhir->selesai_hm), 'jp' => $b - $a + 1];
     }
 
-    /** Hari sekolah beserta slot template-nya (null bila hari itu belum punya template). @return array<int, array{no: int, nama: string, slots: ?array}> */
+    /**
+     * Hari yang ditampilkan di grid: hari sekolah menurut pengaturan, ditambah hari mana pun (Senin–Minggu) yang sudah dipasangi template jam.
+     * Slot null = hari sekolah yang belum punya template.
+     *
+     * @return array<int, array{no: int, nama: string, slots: ?array}>
+     */
     public static function hariDanSlot(Semester $semester): array
     {
+        $hari = array_unique(array_merge(PengaturanAkademik::hariSekolah(), array_keys(JamPelajaranService::hariTerpakai($semester->tahun_ajaran_id))));
+        sort($hari);
+
         return array_map(fn (int $no) => [
             'no' => $no, 'nama' => Jadwal::HARI[$no],
             'slots' => JamPelajaranService::slotHari($semester, $no)?->map->untukJson()->values()->all(),
-        ], PengaturanAkademik::hariSekolah());
+        ], $hari);
     }
 
     /** @return array<string, mixed> */
