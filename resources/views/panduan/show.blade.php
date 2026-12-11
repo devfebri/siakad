@@ -29,6 +29,38 @@
             @endforeach
         </ol>
 
+        @if (! empty($a['contoh']))
+            @php $c = $a['contoh']; @endphp
+            <section class="card mt-6 overflow-hidden" aria-labelledby="contoh-judul">
+                <div class="border-b border-slate-100 bg-primary-soft px-5 py-4">
+                    <h2 id="contoh-judul" class="font-display text-lg font-bold text-primary"><i class="bi bi-journal-code"></i> {{ $c['judul'] }}</h2>
+                    @isset($c['pengantar'])<p class="mt-1 text-sm text-slate-600">{!! \App\Support\Panduan::format($c['pengantar']) !!}</p>@endisset
+                </div>
+                <div class="space-y-6 p-5">
+                    @foreach ($c['tabel'] ?? [] as $t)
+                        <div>
+                            <h3 class="mb-2 font-semibold text-ink">{!! \App\Support\Panduan::format($t['judul']) !!}</h3>
+                            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                                <table class="w-full min-w-[32rem] text-left text-sm">
+                                    <thead class="bg-slate-50 text-xs tracking-wide text-slate-500 uppercase"><tr>@foreach ($t['kolom'] as $k)<th class="px-3 py-2 font-semibold">{{ $k }}</th>@endforeach</tr></thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        @foreach ($t['baris'] as $baris)
+                                            <tr>@foreach ($baris as $sel)<td class="px-3 py-2 align-top text-ink">{!! \App\Support\Panduan::format($sel) !!}</td>@endforeach</tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    @endforeach
+                    @if (! empty($c['catatan']))
+                        <ul class="list-disc space-y-1.5 pl-5 text-sm text-slate-600">
+                            @foreach ($c['catatan'] as $n)<li>{!! \App\Support\Panduan::format($n) !!}</li>@endforeach
+                        </ul>
+                    @endif
+                </div>
+            </section>
+        @endif
+
         @if (! empty($a['tips']))
             <aside class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5" aria-label="Catatan">
                 <h2 class="mb-2 font-display font-bold text-amber-900"><i class="bi bi-lightbulb-fill"></i> Perlu diketahui</h2>

@@ -101,6 +101,26 @@ class PanduanTest extends TestCase
         }
     }
 
+    public function test_panduan_domain_memuat_contoh_isian_dan_dns_untuk_super_admin(): void
+    {
+        $super = SekolahAktif::jalankan(null, function () {
+            $u = User::factory()->create(['username' => 'super', 'sekolah_id' => null]);
+            $u->setPeran([Peran::SUPER_ADMIN]);
+
+            return $u;
+        });
+        $this->actingAs($super);
+
+        $this->get(route('panduan.show', 'domain-sendiri'))->assertOk()
+            ->assertSee('Contoh: SMP Negeri 27 Muaro Jambi')
+            ->assertSee('>smpn27muarojambi.sch.id</code>', false)
+            ->assertSee('>_siakad-verifikasi</code>', false)
+            ->assertSee('smpn27muarojambi.ruangsekolah.site')
+            ->assertSee('Alias/Addon Domain');
+
+        $this->actingAs(\App\User::factory()->create(['role' => 'admin']))->get(route('panduan.show', 'domain-sendiri'))->assertNotFound();
+    }
+
     public function test_format_menebalkan_dan_mengamankan_teks(): void
     {
         $this->assertSame('Tekan <strong>Simpan</strong> sekarang', Panduan::format('Tekan **Simpan** sekarang'));

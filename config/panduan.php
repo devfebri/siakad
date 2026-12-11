@@ -280,6 +280,42 @@ return [
             ],
             'tips' => ['Kirim instruksi DNS kepada orang yang mengurus domain sekolah.', 'Alamat bawaan (subdomain) tetap bisa dipakai sebagai cadangan.', 'Bila yakin domain milik sekolah, gunakan **Tandai terverifikasi**.'],
             'tautan' => ['platform/sekolah', 'Buka Sekolah'],
+            'contoh' => [
+                'judul' => 'Contoh: SMP Negeri 27 Muaro Jambi memakai smpn27muarojambi.sch.id',
+                'pengantar' => 'Angka dan kode di bawah hanya contoh. Pakai nilai yang tampil di halaman detail sekolah Anda, karena kode verifikasi berbeda untuk setiap sekolah.',
+                'tabel' => [
+                    [
+                        'judul' => '1. Isian di form Ubah Sekolah',
+                        'kolom' => ['Kolom', 'Diisi', 'Keterangan'],
+                        'baris' => [
+                            ['Subdomain', '`smpn27muarojambi`', 'Nama pendek, tanpa titik. Alamat cadangan: `smpn27muarojambi.ruangsekolah.site`'],
+                            ['Domain kustom', '`smpn27muarojambi.sch.id`', 'Tanpa `http://` dan tanpa `www`'],
+                        ],
+                    ],
+                    [
+                        'judul' => '2. Rekaman DNS di penyedia domain (pilih CNAME **atau** A untuk arah)',
+                        'kolom' => ['Jenis', 'Nama / Host', 'Isi / Nilai'],
+                        'baris' => [
+                            ['TXT', '`_siakad-verifikasi`', '`siakad-verifikasi=Xy7kP2qR9mLw4tZa` (salin dari halaman detail sekolah)'],
+                            ['A', '`@` (domain utama)', '`203.0.113.10` (IP server, salin dari halaman detail sekolah)'],
+                            ['CNAME', '`www`', '`smpn27muarojambi.ruangsekolah.site`'],
+                        ],
+                    ],
+                    [
+                        'judul' => '3. Hasil setelah Terverifikasi',
+                        'kolom' => ['Alamat', 'Hasil'],
+                        'baris' => [
+                            ['`https://smpn27muarojambi.sch.id`', 'Website dan login sekolah (alamat utama)'],
+                            ['`https://smpn27muarojambi.ruangsekolah.site`', 'Tetap bisa dibuka sebagai cadangan'],
+                        ],
+                    ],
+                ],
+                'catatan' => [
+                    'Di banyak panel DNS, kolom **Nama/Host** cukup diisi `_siakad-verifikasi` atau `@` karena nama domain ditambahkan otomatis. Bila panel meminta nama lengkap, tulis `_siakad-verifikasi.smpn27muarojambi.sch.id`.',
+                    'Domain utama (`@`) umumnya tidak boleh memakai CNAME, jadi pakai rekaman **A**. CNAME cocok untuk `www`.',
+                    'Bila server memakai hosting cPanel, tambahkan juga domain sekolah sebagai **Alias/Addon Domain** yang mengarah ke folder `public` aplikasi yang sama (tanpa menyalin file), lalu aktifkan SSL lewat AutoSSL.',
+                ],
+            ],
         ],
         [
             'slug' => 'backup-data', 'judul' => 'Menyimpan salinan (backup) data sekolah', 'kategori' => 'Pengaturan Sistem', 'ikon' => 'archive', 'panel' => ['admin'],
