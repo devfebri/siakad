@@ -55,10 +55,49 @@
                 <strong>{{ $instruksiDomain['domain'] }}</strong>
                 @if ($sekolah->domainAktif())<span class="badge badge-success">Terverifikasi</span>@else<span class="badge badge-warning">Menunggu verifikasi</span>@endif
             </p>
-            <dl class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-                <div><dt class="text-slate-500">TXT (bukti kepemilikan)</dt><dd class="break-all font-mono text-xs">{{ $instruksiDomain['txt_host'] }}<br>{{ $instruksiDomain['txt_nilai'] }}</dd></div>
-                <div><dt class="text-slate-500">Arah lalu lintas</dt><dd class="break-all font-mono text-xs">@if ($instruksiDomain['cname_target'])CNAME → {{ $instruksiDomain['cname_target'] }}<br>@endif @if ($instruksiDomain['a_target'])A → {{ $instruksiDomain['a_target'] }}@endif @if (! $instruksiDomain['cname_target'] && ! $instruksiDomain['a_target'])<span class="text-slate-400">belum dikonfigurasi (SEKOLAH_CNAME_TARGET / SEKOLAH_SERVER_IP)</span>@endif</dd></div>
-            </dl>
+            @php
+                $d = $instruksiDomain;
+                $rekaman = array_values(array_filter([
+                    ['TXT', '_siakad-verifikasi', $d['txt_nilai'], 'Bukti domain milik sekolah'],
+                    $d['a_target'] ? ['A', '@', $d['a_target'], 'Membuka '.$d['domain']] : null,
+                    $d['cname_target'] ? ['CNAME', 'www', $d['cname_target'], 'Membuka www.'.$d['domain']] : null,
+                ]));
+            @endphp
+            <div class="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">
+                <i class="bi bi-info-circle"></i> Yang diatur adalah DNS <strong>{{ $d['domain'] }}</strong> (domain sekolah), <strong>bukan</strong> domain utama {{ config('sekolah.domain_utama') ?: 'platform' }}. File website tidak perlu disalin.
+            </div>
+
+            <h3 class="mt-4 font-semibold">Langkah A · Di panel DNS {{ $d['domain'] }} <span class="font-normal text-slate-500">(tempat domain sekolah dibeli)</span></h3>
+            <div class="mt-2 overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full min-w-[36rem] text-left text-sm">
+                    <thead class="bg-slate-50 text-xs tracking-wide text-slate-500 uppercase"><tr><th class="px-3 py-2">Jenis</th><th class="px-3 py-2">Nama / Host</th><th class="px-3 py-2">Isi / Nilai</th><th class="px-3 py-2">Gunanya</th></tr></thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($rekaman as [$jenis, $host, $nilai, $guna])
+                            <tr>
+                                <td class="px-3 py-2 font-bold">{{ $jenis }}</td>
+                                <td class="px-3 py-2 font-mono text-xs">{{ $host }}</td>
+                                <td class="px-3 py-2"><span class="inline-flex items-center gap-2"><code class="break-all font-mono text-xs">{{ $nilai }}</code><button type="button" class="btn btn-soft btn-sm" title="Salin" onclick="navigator.clipboard.writeText(@js($nilai)).then(() => window.toast('Disalin.'))"><i class="bi bi-copy"></i></button></span></td>
+                                <td class="px-3 py-2 text-slate-500">{{ $guna }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            @if (! $d['a_target'] && ! $d['cname_target'])
+                <p class="mt-2 text-xs text-amber-700"><i class="bi bi-exclamation-triangle"></i> Tujuan A/CNAME belum diatur. Isi <code>SEKOLAH_SERVER_IP</code> (IP hosting) di file <code>.env</code> server.</p>
+            @elseif (! $d['a_target'])
+                <p class="mt-2 text-xs text-amber-700"><i class="bi bi-exclamation-triangle"></i> Rekaman A untuk <code>@</code> belum tampil. Isi <code>SEKOLAH_SERVER_IP</code> di <code>.env</code> server agar {{ $d['domain'] }} (tanpa www) bisa dibuka.</p>
+            @endif
+            <p class="mt-2 text-xs text-slate-500">Kolom Host cukup <code>_siakad-verifikasi</code>, <code>@</code>, atau <code>www</code>. Bila panel meminta nama lengkap, tulis <code>{{ $d['txt_host'] }}</code>. Hapus dulu rekaman A/CNAME lama untuk <code>@</code> dan <code>www</code>.</p>
+
+            <h3 class="mt-4 font-semibold">Langkah B · Di hosting {{ config('sekolah.domain_utama') ?: 'server' }} <span class="font-normal text-slate-500">(bila memakai cPanel)</span></h3>
+            <ol class="mt-1 list-decimal space-y-1 pl-5 text-sm text-slate-600">
+                <li><strong>Domains → Create A New Domain</strong>: isi <code>{{ $d['domain'] }}</code>, Document Root diarahkan ke folder <code>public</code> aplikasi yang sama.</li>
+                <li><strong>SSL/TLS Status → Run AutoSSL</strong> setelah DNS mengarah, agar https aktif.</li>
+            </ol>
+
+            <h3 class="mt-4 font-semibold">Langkah C · Di sini</h3>
+            <p class="text-sm text-slate-600">Tunggu DNS menyebar (5 menit sampai beberapa jam), lalu tekan <strong>Cek DNS</strong>.</p>
             @if ($hasilCekDomain)
                 <p class="mt-3 rounded-xl p-3 text-sm {{ $hasilCekDomain['terverifikasi'] ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900' }}">{{ $hasilCekDomain['pesan'] }}</p>
             @endif

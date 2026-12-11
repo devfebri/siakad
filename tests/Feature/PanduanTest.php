@@ -112,11 +112,11 @@ class PanduanTest extends TestCase
         $this->actingAs($super);
 
         $this->get(route('panduan.show', 'domain-sendiri'))->assertOk()
-            ->assertSee('Contoh: SMP Negeri 27 Muaro Jambi')
-            ->assertSee('>smpn27muarojambi.sch.id</code>', false)
+            ->assertSee('Contoh lengkap: Yayasan memakai ypipalkautsar.com')
+            ->assertSee('>ypipalkautsar.com</code>', false)
             ->assertSee('>_siakad-verifikasi</code>', false)
-            ->assertSee('smpn27muarojambi.ruangsekolah.site')
-            ->assertSee('Alias/Addon Domain');
+            ->assertSee('ypipalkautsar.ruangsekolah.site')
+            ->assertSee('Run AutoSSL');
 
         $this->actingAs(\App\User::factory()->create(['role' => 'admin']))->get(route('panduan.show', 'domain-sendiri'))->assertNotFound();
     }
