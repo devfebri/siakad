@@ -186,57 +186,19 @@ class DomainKustomTest extends TestCase
         $this->assertNull(DomainKustom::galat('', $this->sekolah)); // kosong = hapus
     }
 
-    // ------------------------------------------------------------ menu admin sekolah
+    // ------------------------------------------------------------ admin sekolah: tidak lagi mengatur domain
 
-    public function test_admin_mendaftarkan_domain_melihat_instruksi_dan_mengecek(): void
+    public function test_admin_sekolah_tidak_punya_menu_dan_halaman_domain(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']));
 
-        $this->get('/admin/domain')->assertOk()->assertSee('Domain Website')->assertDontSee('Menunggu verifikasi');
-
-        $this->post('/admin/domain', ['domain' => 'WWW.SekolahKu.sch.id'])->assertRedirect('/admin/domain');
-        $sekolah = $this->sekolah->fresh();
-        $this->assertSame('sekolahku.sch.id', $sekolah->domain_kustom);   // dinormalkan: huruf kecil, tanpa www
-        $this->assertNull($sekolah->domain_terverifikasi_pada);
-
-        $this->get('/admin/domain')->assertOk()->assertSee('Menunggu verifikasi')
-            ->assertSee('_siakad-verifikasi.sekolahku.sch.id')->assertSee('siakad-verifikasi='.$sekolah->domain_token)
-            ->assertSee('uji.siakad.test')->assertSee('203.0.113.10');
-
-        $this->post('/admin/domain/periksa')->assertRedirect('/admin/domain');
-        $this->get('/admin/domain')->assertSee('belum ditemukan');
-
-        $this->pasangTxt($sekolah);
-        $this->post('/admin/domain/periksa');
-        $this->get('/admin/domain')->assertOk()->assertSee('Terverifikasi')->assertSee('ditemukan');
-        $this->assertNotNull($sekolah->fresh()->domain_terverifikasi_pada);
-
-        $this->delete('/admin/domain')->assertRedirect('/admin/domain');
-        $this->assertNull($sekolah->fresh()->domain_kustom);
-    }
-
-    public function test_admin_tidak_bisa_memakai_domain_tidak_sah_atau_milik_sekolah_lain(): void
-    {
-        $this->sekolahB('milikb.sch.id', true);
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
-
-        $this->post('/admin/domain', ['domain' => ''])->assertSessionHasErrors('domain');
-        $this->post('/admin/domain', ['domain' => 'http://x.sch.id'])->assertSessionHasErrors('domain');
-        $this->post('/admin/domain', ['domain' => 'milikb.sch.id'])->assertSessionHasErrors('domain');   // sudah terverifikasi sekolah lain
-        $this->post('/admin/domain', ['domain' => 'sub.siakad.test'])->assertSessionHasErrors('domain'); // milik platform
-        $this->assertNull($this->sekolah->fresh()->domain_kustom);
-    }
-
-    public function test_menu_domain_hanya_admin_dan_tersedia_di_semua_paket(): void
-    {
-        $this->actingAs(User::factory()->create(['role' => 'guru']))->get('/admin/domain')->assertRedirect();
-        $this->post('/admin/domain', ['domain' => 'guru.sch.id'])->assertRedirect();
+        $this->get('/admin/domain')->assertNotFound();
+        $this->post('/admin/domain', ['domain' => 'sekolahku.sch.id'])->assertNotFound();
+        $this->delete('/admin/domain')->assertNotFound();
         $this->assertNull($this->sekolah->fresh()->domain_kustom);
 
-        $this->sekolah->update(['tanpa_batas' => false]);
-        Langganan::create(['sekolah_id' => $this->sekolah->id, 'paket_id' => Paket::where('kode', 'basic')->value('id'), 'durasi_bulan' => 1, 'mulai' => today()->subDay(), 'berakhir' => today()->addMonth(), 'status' => 'aktif']);
-        AksesSekolah::lupakan();
-        $this->actingAs(User::factory()->create(['role' => 'admin']))->get('/admin/domain')->assertOk();
+        $this->assertNotContains('Domain Website', array_column(AksesSekolah::saringMenu(config('admin-menu.admin')), 'label'));
+        $this->assertSame(['platform'], collect(config('panduan.artikel'))->firstWhere('slug', 'domain-sendiri')['panel'] ?? null);
     }
 
     // ------------------------------------------------------------ Super Admin

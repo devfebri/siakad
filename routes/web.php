@@ -18,7 +18,6 @@ use App\Http\Controllers\AbsensiController;
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\ChatAdminController;
 use App\Http\Controllers\ElearningController;
-use App\Http\Controllers\DomainController;
 use App\Http\Controllers\DomainIzinController;
 use App\Http\Controllers\BackupSayaController;
 use App\Http\Controllers\IntegrasiController;
@@ -172,10 +171,7 @@ Route::prefix('admin')->middleware('auth', 'checkRole:admin')->group(function ()
     Route::get('/backup', [BackupSayaController::class, 'index'])->name('admin/backup');
     Route::post('/backup', [BackupSayaController::class, 'buat'])->name('admin/backup.buat');
     Route::get('/backup/{backup}/unduh', [BackupSayaController::class, 'unduh'])->whereNumber('backup')->name('admin/backup.unduh');
-    Route::get('/domain', [DomainController::class, 'index'])->name('admin/domain');
-    Route::post('/domain', [DomainController::class, 'simpan'])->name('admin/domain.simpan');
-    Route::post('/domain/periksa', [DomainController::class, 'periksa'])->name('admin/domain.periksa');
-    Route::delete('/domain', [DomainController::class, 'hapus'])->name('admin/domain.hapus');
+    // Domain kustom hanya diatur Super Admin (panel platform > Sekolah), supaya admin sekolah fokus pada layanan.
     Route::get('/wa', [PengaturanWaController::class, 'index'])->name('admin/wa');
     Route::put('/wa', [PengaturanWaController::class, 'simpan'])->name('admin/wa.simpan');
     Route::post('/wa/uji', [PengaturanWaController::class, 'uji'])->name('admin/wa.uji');

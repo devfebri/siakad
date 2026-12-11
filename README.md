@@ -91,7 +91,7 @@ Endpoint pengunjung: `POST /chat/start`, `POST /chat/send`, `GET /chat/poll`, `P
 
 ## Domain kustom per sekolah & SSL otomatis
 
-Sekolah (atau Super Admin) mendaftarkan domainnya di menu **Domain Website**, lalu memasang dua rekaman DNS yang ditampilkan di halaman itu:
+Domain kustom hanya diatur **Super Admin** (panel platform → **Sekolah** → Ubah → *Domain kustom*); admin sekolah tidak punya menu domain. Pengurus domain sekolah memasang dua rekaman DNS yang ditampilkan di halaman detail sekolah:
 
 | Rekaman | Fungsi |
 |---|---|

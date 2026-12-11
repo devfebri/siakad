@@ -44,7 +44,6 @@ return [
         ['label' => 'Pengguna', 'icon' => 'people', 'route' => 'admin/pengguna', 'match' => ['admin/pengguna*']],
         ['label' => 'Notifikasi WhatsApp', 'icon' => 'whatsapp', 'route' => 'admin/wa', 'match' => ['admin/wa*'], 'modul' => 'notifikasi_wa'],
         ['label' => 'Integrasi E-Learning', 'icon' => 'plug', 'route' => 'admin/integrasi', 'match' => ['admin/integrasi*'], 'modul' => 'integrasi_elearning'],
-        ['label' => 'Domain Website', 'icon' => 'globe2', 'route' => 'admin/domain', 'match' => ['admin/domain*']],
         ['label' => 'Impor Data', 'icon' => 'file-earmark-arrow-up', 'route' => 'admin/impor', 'match' => ['admin/impor*']],
         ['label' => 'Backup Data', 'icon' => 'archive', 'route' => 'admin/backup', 'match' => ['admin/backup*']],
         ['label' => 'Langganan Saya', 'icon' => 'credit-card-2-front', 'route' => 'admin/langganan', 'match' => ['admin/langganan*']],

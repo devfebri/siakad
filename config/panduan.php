@@ -269,17 +269,17 @@ return [
             'tautan' => ['admin/langganan', 'Buka Langganan Saya'],
         ],
         [
-            'slug' => 'domain-sendiri', 'judul' => 'Memakai alamat website sendiri (domain)', 'kategori' => 'Pengaturan Sistem', 'ikon' => 'globe2', 'panel' => ['admin'],
+            'slug' => 'domain-sendiri', 'judul' => 'Memakai alamat website sendiri (domain)', 'kategori' => 'Kelola Platform', 'ikon' => 'globe2', 'panel' => ['platform'],
             'ringkas' => 'Ganti alamat bawaan dengan domain milik sekolah, misalnya www.sekolahku.sch.id.',
             'langkah' => [
                 'Beli domain di penyedia domain (misalnya PANDI untuk .sch.id).',
-                'Buka **Domain Website**, tulis nama domain, lalu **Simpan Domain**.',
-                'Di panel DNS penyedia domain, pasang dua rekaman yang tampil di halaman itu: **TXT** (bukti kepemilikan) dan **CNAME** atau **A** (arah ke server). Tombol **Salin** membantu.',
-                'Tunggu beberapa menit sampai beberapa jam, lalu tekan **Cek Sekarang**. Sistem juga mengecek sendiri tiap jam.',
+                'Buka **Sekolah**, tekan **Ubah** pada sekolah itu, isi **Domain kustom**, lalu simpan.',
+                'Buka detail sekolah. Di panel DNS penyedia domain, pasang dua rekaman yang tampil di sana: **TXT** (bukti kepemilikan) dan **CNAME** atau **A** (arah ke server). Tombol **Salin** membantu.',
+                'Tunggu beberapa menit sampai beberapa jam, lalu tekan **Cek DNS**. Sistem juga mengecek sendiri tiap jam.',
                 'Setelah **Terverifikasi**, website bisa dibuka lewat domain tersebut.',
             ],
-            'tips' => ['Jika bingung, kirim halaman ini kepada orang yang mengurus domain sekolah.', 'Alamat bawaan tetap bisa dipakai sebagai cadangan.'],
-            'tautan' => ['admin/domain', 'Buka Domain Website'],
+            'tips' => ['Kirim instruksi DNS kepada orang yang mengurus domain sekolah.', 'Alamat bawaan (subdomain) tetap bisa dipakai sebagai cadangan.', 'Bila yakin domain milik sekolah, gunakan **Tandai terverifikasi**.'],
+            'tautan' => ['platform/sekolah', 'Buka Sekolah'],
         ],
         [
             'slug' => 'backup-data', 'judul' => 'Menyimpan salinan (backup) data sekolah', 'kategori' => 'Pengaturan Sistem', 'ikon' => 'archive', 'panel' => ['admin'],

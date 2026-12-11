@@ -70,7 +70,7 @@
                 <form method="POST" action="{{ route('platform/sekolah.domain.hapus', $sekolah) }}" onsubmit="return confirm('Hapus domain kustom sekolah ini?')">@csrf @method('DELETE')<button class="btn btn-soft btn-sm">Hapus domain</button></form>
             </div>
         @else
-            <p class="mt-2 text-sm text-slate-500">Belum ada. Admin sekolah bisa mendaftarkannya di menu <em>Domain Website</em>, atau isi lewat tombol Ubah di daftar sekolah.</p>
+            <p class="mt-2 text-sm text-slate-500">Belum ada. Isi lewat tombol <em>Ubah</em> di daftar sekolah; instruksi DNS lalu tampil di sini. Domain hanya diatur dari panel Super Admin.</p>
         @endif
     </div>
 
