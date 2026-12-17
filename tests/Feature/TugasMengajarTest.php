@@ -392,10 +392,12 @@ class TugasMengajarTest extends TestCase
         Siswa::create(['user_id' => User::factory()->create(['role' => 'siswa'])->id, 'nisn' => fake()->unique()->numerify('##########'), 'nama_siswa' => 'Andi', 'agama' => 'Islam', 'jenis_kelamin' => 'Laki-Laki', 'tanggal_lahir' => '2010-01-01', 'kelas_id' => $kelas->id]);
     }
 
+    /** Guru boleh menilai bila boleh menyimpan bobot untuk mapel di rombel itu. */
     private function boleh(Guru $guru, Mapel $mapel, Kelas $kelas): bool
     {
+        $this->ganjil->update(['penilaian_dibuka' => true]);
         $this->actingAs($guru->user);
-        $status = $this->getJson("/guru/nilai/siswa?kelas_id={$kelas->id}&mapel_id={$mapel->id}&jenis=uh")->status();
+        $status = $this->putJson('/guru/nilai/bobot', ['rombel_id' => $kelas->id, 'mapel_id' => $mapel->id, 'bobot' => ['absensi' => 0, 'tugas' => 20, 'uh' => 20, 'uts' => 25, 'uas' => 35]])->status();
         $this->assertContains($status, [200, 403]);
 
         return $status === 200;
@@ -427,6 +429,7 @@ class TugasMengajarTest extends TestCase
     public function test_daftar_mapel_di_halaman_nilai_guru_mengikuti_sumber_kebenaran(): void
     {
         $this->budi->tetapkanMapel([$this->mtk->id, $this->info->id], $this->mtk->id);
+        $this->ganjil->update(['penilaian_dibuka' => true]);
         $this->actingAs($this->budi->user)->get('/guru/nilai')->assertOk()->assertSee('Informatika')->assertDontSee('IPA');
 
         TugasMengajar::create(['semester_id' => $this->ganjil->id, 'rombel_id' => $this->a7->id, 'mapel_id' => $this->mtk->id, 'guru_id' => $this->budi->id, 'jp_per_minggu' => 4]);

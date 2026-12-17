@@ -34,6 +34,15 @@ class AkademikModulTest extends TestCase
         $this->siswa = Siswa::create(['nisn' => '0011', 'nama_siswa' => 'Ani', 'agama' => 'Islam', 'jenis_kelamin' => 'Perempuan', 'tanggal_lahir' => '2009-01-01', 'kelas_id' => $this->kelas->id, 'user_id' => User::factory()->create(['role' => 'siswa'])->id]);
     }
 
+    /** Anggap semua nilai yang ada sudah divalidasi Kepala Sekolah. */
+    private function sahkanNilai(): void
+    {
+        foreach (Nilai::all()->unique(fn ($n) => $n->semester_id.'-'.$n->kelas_id.'-'.$n->mapel_id) as $n) {
+            \App\Penilaian::create(['semester_id' => $n->semester_id, 'rombel_id' => $n->kelas_id, 'mapel_id' => $n->mapel_id,
+                'bobot_absensi' => 0, 'bobot_tugas' => 20, 'bobot_uh' => 20, 'bobot_uts' => 25, 'bobot_uas' => 35, 'status' => 'divalidasi']);
+        }
+    }
+
     private function admin(): User
     {
         return User::factory()->create(['role' => 'admin']);
@@ -132,36 +141,12 @@ class AkademikModulTest extends TestCase
         $this->actingAs($this->admin())->getJson("/siswa/kehadiran/data?bulan=$bulan")->assertForbidden();
     }
 
-    public function test_nilai_disimpan_dihapus_dan_dibatasi(): void
-    {
-        $guru = $this->guru->user;
-        $payload = fn ($nilai, $mapel = null) => ['kelas_id' => $this->kelas->id, 'mapel_id' => $mapel ?? $this->mapel->id, 'jenis' => 'uh', 'items' => [['siswa_id' => $this->siswa->id, 'nilai' => $nilai]]];
-
-        $this->actingAs($guru)->postJson('/guru/nilai', $payload(85))->assertOk()->assertJsonPath('tersimpan', 1);
-        $this->actingAs($guru)->postJson('/guru/nilai', $payload(90))->assertOk();
-        $this->assertDatabaseCount('nilai', 1);
-        $this->assertEquals(90, Nilai::first()->nilai);
-
-        $this->actingAs($guru)->postJson('/guru/nilai', $payload(101))->assertStatus(422);
-        $this->actingAs($guru)->postJson('/guru/nilai', $payload(-1))->assertStatus(422);
-
-        // guru tidak boleh menilai mapel lain
-        $ipa = Mapel::create(['mapel_nama' => 'Fisika']);
-        $this->actingAs($guru)->postJson('/guru/nilai', $payload(80, $ipa->id))->assertForbidden();
-        // admin boleh
-        $this->actingAs($this->admin())->postJson('/admin/nilai', $payload(80, $ipa->id))->assertOk();
-        $this->assertDatabaseCount('nilai', 2);
-
-        // nilai kosong menghapus
-        $this->actingAs($guru)->postJson('/guru/nilai', $payload(null))->assertOk();
-        $this->assertDatabaseCount('nilai', 1);
-    }
-
     public function test_nilai_akhir_tertimbang_predikat_dan_rapor(): void
     {
-        $this->assertSame(82.0, Nilai::nilaiAkhir(['tugas' => 100, 'uh' => 100, 'uts' => 70, 'uas' => 70]));
-        $this->assertSame(90.0, Nilai::nilaiAkhir(['uh' => 90]), 'bobot dibagi ulang bila jenis lain belum ada');
-        $this->assertNull(Nilai::nilaiAkhir([]));
+        $bobot = ['absensi' => 0, 'tugas' => 20, 'uh' => 20, 'uts' => 25, 'uas' => 35];
+        $this->assertSame(82.0, Nilai::nilaiAkhir(['tugas' => 100, 'uh' => 100, 'uts' => 70, 'uas' => 70], $bobot));
+        $this->assertSame(90.0, Nilai::nilaiAkhir(['uh' => 90], $bobot), 'bobot dibagi ulang bila komponen lain tidak ada datanya');
+        $this->assertNull(Nilai::nilaiAkhir([], $bobot));
         foreach ([[95, 'A'], [90, 'A'], [85, 'B'], [70, 'C'], [60, 'D'], [59.9, 'E']] as [$n, $p]) {
             $this->assertSame($p, Nilai::predikat($n));
         }
@@ -171,6 +156,8 @@ class AkademikModulTest extends TestCase
         foreach (['tugas' => 60, 'uh' => 60, 'uts' => 60, 'uas' => 60] as $jenis => $n) {
             Nilai::create(['siswa_id' => $this->siswa->id, 'kelas_id' => $this->kelas->id, 'mapel_id' => $this->mapel->id, 'jenis' => $jenis, 'nilai' => $n, ...$periode]);
         }
+
+        $this->sahkanNilai();
 
         $this->actingAs($this->siswa->user)->get('/siswa/nilai')->assertOk()->assertSee('Matematika')->assertSee('Belum tuntas');
         $this->actingAs($this->admin())->get('/admin/rapor/'.$this->siswa->id)->assertOk()->assertSee('Ani');

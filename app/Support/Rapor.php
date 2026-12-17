@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Absensi;
 use App\Nilai;
+use App\Penilaian;
 use App\Semester;
 use App\Siswa;
 use App\TahunAjaran;
@@ -13,23 +14,28 @@ class Rapor
 {
     /**
      * @return array{
-     *   baris: array<int, array{mapel: string, jenis: array<string, ?float>, akhir: ?float, predikat: string, tuntas: ?bool}>,
+     *   baris: array<int, array{mapel: string, bobot: array<string, int>, jenis: array<string, ?float>, akhir: ?float, predikat: string, tuntas: ?bool}>,
      *   rata: ?float, kkm: int, kehadiran: array, tahun_ajaran: string, semester: string
      * }
      */
     public static function susun(Siswa $siswa, Semester $semester): array
     {
         $kkm = (int) $semester->kkm;
+        $lembar = Penilaian::where('semester_id', $semester->id ?? 0)->where('status', Penilaian::DIVALIDASI)
+            ->get()->keyBy(fn ($p) => $p->rombel_id.'-'.$p->mapel_id);
 
-        $baris = Nilai::where('siswa_id', $siswa->id)->where('semester_id', $semester->id ?? 0)
+        // hanya nilai yang sudah divalidasi Kepala Sekolah
+        $baris = Nilai::divalidasi()->where('siswa_id', $siswa->id)->where('semester_id', $semester->id ?? 0)
             ->with('mapel:id,mapel_nama')->get()->groupBy('mapel_id')
-            ->map(function ($kumpulan) use ($kkm) {
+            ->map(function ($kumpulan) use ($kkm, $lembar) {
                 $perJenis = $kumpulan->pluck('nilai', 'jenis')->all();
-                $akhir = Nilai::nilaiAkhir($perJenis);
+                $bobot = $lembar[$kumpulan->first()->kelas_id.'-'.$kumpulan->first()->mapel_id]->bobot();
+                $akhir = Nilai::nilaiAkhir($perJenis, $bobot);
 
                 return [
                     'mapel' => $kumpulan->first()->mapel?->mapel_nama ?? '-',
-                    'jenis' => collect(array_keys(Nilai::jenis()))->mapWithKeys(fn ($j) => [$j => $perJenis[$j] ?? null])->all(),
+                    'bobot' => $bobot,
+                    'jenis' => collect(array_keys(Nilai::KOMPONEN))->mapWithKeys(fn ($j) => [$j => $perJenis[$j] ?? null])->all(),
                     'akhir' => $akhir,
                     'predikat' => Nilai::predikat($akhir),
                     'tuntas' => $akhir === null ? null : $akhir >= $kkm,

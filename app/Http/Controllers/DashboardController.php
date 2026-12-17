@@ -130,7 +130,7 @@ class DashboardController extends Controller
     /** @return array{labels: array<int,string>, data: array<int,float>} */
     private function nilaiPerKelas(array $periode): array
     {
-        $baris = Nilai::where('semester_id', $periode['semester_id'] ?? 0)
+        $baris = Nilai::divalidasi()->whereIn('jenis', Nilai::MANUAL)->where('semester_id', $periode['semester_id'] ?? 0)
             ->selectRaw('kelas_id, avg(nilai) as rata')->groupBy('kelas_id')->pluck('rata', 'kelas_id');
 
         $kelas = Kelas::whereIn('id', $baris->keys())->orderBy('nama_kelas')->pluck('nama_kelas', 'id');

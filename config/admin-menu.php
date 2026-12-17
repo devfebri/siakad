@@ -56,7 +56,7 @@ return [
         ['label' => 'Dashboard', 'icon' => 'speedometer2', 'route' => 'guru/dashboard', 'match' => ['guru/dashboard']],
 
         ['header' => 'Mengajar'],
-        ['label' => 'Usulan Kenaikan', 'icon' => 'signpost-2', 'route' => 'guru/usulan', 'match' => ['guru/usulan*'], 'peran' => 'wali_kelas'],
+        ['label' => 'Usulan Kenaikan', 'icon' => 'signpost-2', 'route' => 'guru/usulan', 'match' => ['guru/usulan*'], 'peran' => 'wali_kelas', 'aktif_bila' => 'nilai_lengkap'],
         ['label' => 'Kelas Wali', 'icon' => 'person-hearts', 'route' => 'guru/wali', 'match' => ['guru/wali*'], 'peran' => 'wali_kelas', 'modul' => 'absensi'],
         ['label' => 'Jadwal Mengajar', 'icon' => 'calendar3', 'route' => 'guru/jadwal', 'match' => ['guru/jadwal*']],
         ['label' => 'Kelas', 'icon' => 'door-open', 'route' => 'guru/kelas', 'match' => ['guru/kelas*']],
@@ -65,7 +65,7 @@ return [
         ['header' => 'Penilaian'],
         ['label' => 'Ruang Hadir', 'icon' => 'qr-code-scan', 'route' => 'ruang-hadir.buka', 'match' => ['ruang-hadir'], 'modul' => 'absensi', 'syarat' => 'ruang_hadir'],
         ['label' => 'Rekap & Koreksi Absensi', 'icon' => 'clipboard2-check', 'route' => 'guru/absensi', 'match' => ['guru/absensi*'], 'modul' => 'absensi'],
-        ['label' => 'Nilai & Rapor', 'icon' => 'journal-check', 'route' => 'guru/nilai', 'match' => ['guru/nilai*', 'guru/rapor*'], 'modul' => 'nilai_rapor'],
+        ['label' => 'Penilaian', 'icon' => 'journal-check', 'route' => 'guru/nilai', 'match' => ['guru/nilai*', 'guru/rapor*'], 'modul' => 'nilai_rapor', 'aktif_bila' => 'penilaian_dibuka'],
 
         ['header' => 'Konten'],
         ['label' => 'Berita', 'icon' => 'newspaper', 'route' => 'guru/berita', 'match' => ['guru/berita*', 'guru/kategori*'], 'modul' => 'konten_web'],
@@ -82,6 +82,7 @@ return [
 
         ['header' => 'Pantauan'],
         ['label' => 'Rombel', 'icon' => 'door-open', 'route' => 'kepsek/kelas', 'match' => ['kepsek/kelas*', 'kepsek/rapor*']],
+        ['label' => 'Validasi Nilai', 'icon' => 'patch-check', 'route' => 'kepsek/nilai', 'match' => ['kepsek/nilai*'], 'modul' => 'nilai_rapor', 'badge' => 'validasi_nilai'],
         ['label' => 'Data Alumni', 'icon' => 'award', 'route' => 'kepsek/alumni', 'match' => ['kepsek/alumni*']],
         ['label' => 'Ruang Hadir', 'icon' => 'qr-code-scan', 'route' => 'ruang-hadir.buka', 'match' => ['ruang-hadir'], 'modul' => 'absensi', 'syarat' => 'ruang_hadir'],
         ['label' => 'Kehadiran', 'icon' => 'clipboard2-check', 'route' => 'kepsek/kehadiran', 'match' => ['kepsek/kehadiran*'], 'modul' => 'absensi'],
@@ -149,6 +150,7 @@ return [
         ['label' => 'Pemantauan', 'icon' => 'activity', 'route' => 'platform/pemantauan', 'match' => ['platform/pemantauan*']],
         ['label' => 'Backup', 'icon' => 'archive', 'route' => 'platform/backup', 'match' => ['platform/backup*']],
         ['label' => 'Log Aktivitas', 'icon' => 'clock-history', 'route' => 'platform/log', 'match' => ['platform/log*']],
+        ['label' => 'Akun Saya & Password', 'icon' => 'person-lock', 'route' => 'platform/profile', 'match' => ['platform/profile*']],
 
         ['header' => 'Bantuan'],
         ['label' => 'Panduan', 'icon' => 'life-preserver', 'route' => 'panduan', 'match' => ['panduan*']],

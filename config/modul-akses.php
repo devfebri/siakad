@@ -8,7 +8,7 @@
 return [
     'modul' => [
         'absensi' => ['admin/absensi*', 'guru/absensi*', 'siswa/kehadiran*', 'kepsek/kehadiran*', 'ortu/kehadiran*', 'guru/wali*'],
-        'nilai_rapor' => ['admin/nilai*', 'guru/nilai*', 'siswa/nilai*', 'admin/rapor*', 'guru/rapor*', 'kepsek/rapor*', 'ortu/nilai*'],
+        'nilai_rapor' => ['admin/nilai*', 'guru/nilai*', 'siswa/nilai*', 'admin/rapor*', 'guru/rapor*', 'kepsek/rapor*', 'kepsek/nilai*', 'ortu/nilai*'],
         'konten_web' => [
             'admin/berita*', 'guru/berita*', 'admin/kategori*', 'guru/kategori*', 'admin/gallery*', 'admin/pengumuman*', 'admin/agenda*',
             'berita*', 'galeri*', 'gallery*', 'pengumuman*', 'agenda*',

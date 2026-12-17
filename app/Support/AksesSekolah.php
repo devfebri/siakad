@@ -111,6 +111,13 @@ class AksesSekolah
                 default => true,
             };
             if ($syarat && (! isset($item['modul']) || self::modul($item['modul']))) {
+                // tetap tampil, tetapi tidak bisa dibuka sampai admin membuka periode penilaian
+                if (($item['aktif_bila'] ?? null) === 'penilaian_dibuka' && ! \App\Semester::penilaianBerjalan()) {
+                    $item['nonaktif'] = 'Penilaian semester belum dibuka';
+                }
+                if (($item['aktif_bila'] ?? null) === 'nilai_lengkap' && ($alasan = KelengkapanNilai::alasanMenu(auth()->user()?->guru))) {
+                    $item['nonaktif'] = $alasan;
+                }
                 $hasil[] = $item;
             }
         }

@@ -7,6 +7,13 @@
 
     @forelse ($rombel as $r)
         @php $opsi = $r['akhir'] ? ['lulus' => 'Lulus', 'tidak_lulus' => 'Tidak lulus', 'tinggal' => 'Tinggal kelas'] : ['naik' => 'Naik kelas', 'tinggal' => 'Tinggal kelas']; @endphp
+        @if (! $r['nilai']['siap'])
+            <div class="card mb-6">
+                <div class="card-header">Rombel {{ $r['kelas']->nama_kelas }} <span class="badge badge-warning"><i class="bi bi-lock"></i> Terkunci</span></div>
+                @include('wali._kelengkapan', ['nilai' => $r['nilai']])
+            </div>
+            @continue
+        @endif
         <form data-ajax-form data-method="PUT" novalidate action="{{ route('guru/usulan.simpan', $r['kelas']) }}" class="card mb-6">
             <div class="card-header">Rombel {{ $r['kelas']->nama_kelas }} <span class="badge badge-muted">{{ $r['siswa']->count() }} siswa</span>@if ($r['akhir'])<span class="badge badge-primary">Tingkat akhir</span>@endif</div>
             <div class="overflow-x-auto">

@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Absensi;
-use App\BobotNilai;
 use App\Jadwal;
 use App\Kelas;
 use App\Mapel;
@@ -47,6 +46,15 @@ class TahunAjaranTest extends TestCase
         parent::tearDown();
     }
 
+    /** Anggap semua nilai yang ada sudah divalidasi Kepala Sekolah. */
+    private function sahkanNilai(): void
+    {
+        foreach (Nilai::all()->unique(fn ($n) => $n->semester_id.'-'.$n->kelas_id.'-'.$n->mapel_id) as $n) {
+            \App\Penilaian::create(['semester_id' => $n->semester_id, 'rombel_id' => $n->kelas_id, 'mapel_id' => $n->mapel_id,
+                'bobot_absensi' => 0, 'bobot_tugas' => 20, 'bobot_uh' => 20, 'bobot_uts' => 25, 'bobot_uas' => 35, 'status' => 'divalidasi']);
+        }
+    }
+
     private function nilai(Semester $s, string $jenis, float $angka): Nilai
     {
         return Nilai::create(['siswa_id' => $this->siswa->id, 'kelas_id' => $this->kelas->id, 'mapel_id' => $this->mapel->id, 'jenis' => $jenis, 'nilai' => $angka, 'semester_id' => $s->id]);
@@ -73,7 +81,7 @@ class TahunAjaranTest extends TestCase
 
     public function test_halaman_hanya_untuk_admin_dan_menampilkan_semester_aktif(): void
     {
-        $this->actingAs($this->admin)->get('/admin/tahun-ajaran')->assertOk()->assertSee('2026/2027')->assertSee('Semester Ganjil')->assertSee('Bobot Nilai Akhir');
+        $this->actingAs($this->admin)->get('/admin/tahun-ajaran')->assertOk()->assertSee('2026/2027')->assertSee('Semester Ganjil')->assertDontSee('Bobot Nilai Akhir');
 
         $guru = User::factory()->create(['role' => 'guru']);
         $this->actingAs($guru)->get('/admin/tahun-ajaran')->assertRedirect(route('guru/dashboard'));
@@ -121,20 +129,6 @@ class TahunAjaranTest extends TestCase
         $this->get('/admin/dashboard')->assertSee('TA 2026/2027 · Semester Genap');
     }
 
-    public function test_nilai_disimpan_ke_semester_aktif_dan_boleh_sama_di_semester_lain(): void
-    {
-        $this->actingAs($this->admin);
-        $ganjil = Akademik::semesterAktif();
-        $genap = $ganjil->tahunAjaran->semester->firstWhere('jenis', 'Genap');
-
-        $this->postJson('/admin/nilai', ['kelas_id' => $this->kelas->id, 'mapel_id' => $this->mapel->id, 'jenis' => 'uh', 'items' => [['siswa_id' => $this->siswa->id, 'nilai' => 80]]])->assertOk();
-        $this->assertSame($ganjil->id, Nilai::firstOrFail()->semester_id);
-
-        $this->nilai($genap, 'uh', 90); // siswa, mapel, jenis sama di semester lain: sah
-        $this->assertSame(2, Nilai::count());
-        $this->getJson('/admin/nilai/siswa?kelas_id='.$this->kelas->id.'&mapel_id='.$this->mapel->id.'&jenis=uh')->assertJsonPath('siswa.0.nilai', 80);
-    }
-
     public function test_kkm_per_semester_dipakai_di_rapor(): void
     {
         $this->actingAs($this->admin);
@@ -142,6 +136,8 @@ class TahunAjaranTest extends TestCase
         foreach (['tugas', 'uh', 'uts', 'uas'] as $j) {
             $this->nilai($s, $j, 72);
         }
+
+        $this->sahkanNilai();
 
         $this->get('/admin/rapor/'.$this->siswa->id)->assertOk()->assertSee('Tuntas')->assertDontSee('Belum tuntas');
 
@@ -181,21 +177,6 @@ class TahunAjaranTest extends TestCase
         $this->assertDatabaseHas('tahun_ajaran', ['id' => $dipakai->id]);
     }
 
-    public function test_bobot_nilai_dari_tabel_menentukan_nilai_akhir(): void
-    {
-        $this->actingAs($this->admin);
-        $this->get('/admin/tahun-ajaran');
-        $this->assertSame(['tugas' => 20, 'uh' => 20, 'uts' => 25, 'uas' => 35], array_map(fn ($b) => $b['bobot'], BobotNilai::peta()));
-        $this->assertSame(85.0, Nilai::nilaiAkhir(['uh' => 85]));
-        $this->assertSame(81.25, Nilai::nilaiAkhir(['tugas' => 80, 'uh' => 90, 'uts' => 70, 'uas' => 85]));
-
-        $this->putJson('/admin/tahun-ajaran/bobot', ['bobot' => ['tugas' => 10, 'uh' => 10, 'uts' => 30, 'uas' => 50]])->assertOk();
-        $this->assertSame(80.5, Nilai::nilaiAkhir(['tugas' => 80, 'uh' => 90, 'uts' => 70, 'uas' => 85]));
-
-        $this->putJson('/admin/tahun-ajaran/bobot', ['bobot' => ['tugas' => 10, 'uh' => 10, 'uts' => 30, 'uas' => 30]])->assertStatus(422)->assertJsonValidationErrors('bobot.tugas');
-        $this->putJson('/admin/tahun-ajaran/bobot', ['bobot' => ['tugas' => 10]])->assertStatus(422);
-    }
-
     public function test_absensi_menempel_ke_semester_menurut_tanggal_dan_rekap_rapor_mengikutinya(): void
     {
         $this->actingAs($this->admin);
@@ -224,7 +205,6 @@ class TahunAjaranTest extends TestCase
             $this->assertNull(Akademik::aktif()['semester_id']);
             TahunAjaran::buat('2026/2027'); // nama sama di sekolah lain tidak bentrok
             $this->assertSame(1, TahunAjaran::count());
-            $this->assertSame(['tugas', 'uh', 'uts', 'uas'], array_keys(BobotNilai::peta()));
         });
 
         $this->assertSame(1, TahunAjaran::count());

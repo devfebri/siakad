@@ -93,6 +93,10 @@ class AdminLayout
             }
         }
 
+        if ($user?->panel === 'kepsek') {
+            $badges['validasi_nilai'] = \App\Penilaian::where('status', \App\Penilaian::PERMANEN)->count();
+        }
+
         return [$notifikasi, $badges];
     }
 }

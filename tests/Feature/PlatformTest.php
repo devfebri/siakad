@@ -132,6 +132,27 @@ class PlatformTest extends TestCase
 
     // ------------------------------------------------------------ sekolah
 
+    public function test_super_admin_mengubah_password_sendiri(): void
+    {
+        $super = $this->superAdmin();
+        $this->actingAs($super);
+
+        $this->get('/platform/profile')->assertOk()->assertSee('Ganti Password')->assertSee('Super Admin');
+        $this->get('/platform/dashboard')->assertSee('Akun Saya &amp; Password', false);
+
+        $this->putJson('/platform/profile/password', ['password_lama' => 'salah', 'password' => 'baru123', 'password_confirmation' => 'baru123'])
+            ->assertStatus(422)->assertJsonValidationErrors('password_lama');
+        $this->putJson('/platform/profile/password', ['password_lama' => 'rahasia', 'password' => 'baru123', 'password_confirmation' => 'beda'])
+            ->assertStatus(422)->assertJsonValidationErrors('password');
+        $this->putJson('/platform/profile/password', ['password_lama' => 'rahasia', 'password' => 'baru123', 'password_confirmation' => 'baru123'])
+            ->assertOk();
+
+        $this->assertTrue(Hash::check('baru123', $super->fresh()->password));
+
+        $this->putJson('/platform/profile', ['nama_guru' => 'Pemilik Platform'])->assertOk();
+        $this->assertSame('Pemilik Platform', $super->fresh()->name);
+    }
+
     public function test_super_admin_membuat_sekolah_beserta_admin_pertama(): void
     {
         $this->actingAs($this->superAdmin());

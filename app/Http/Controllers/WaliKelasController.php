@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Absensi;
 use App\Kelas;
 use App\Support\Akademik;
+use App\Support\KelengkapanNilai;
 use App\Support\Rapor;
 use Illuminate\Contracts\View\View;
 
@@ -28,6 +29,7 @@ class WaliKelasController extends Controller
 
             return [
                 'kelas' => $k,
+                'nilai' => KelengkapanNilai::rombel($k),
                 'siswa' => $siswa->map(fn ($s) => [
                     'model' => $s,
                     'kehadiran' => AbsensiController::hitung($absen->get($s->id, collect())),

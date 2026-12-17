@@ -31,6 +31,12 @@
         @foreach ($items as $item)
             @if (isset($item['header']))
                 <p class="mt-5 mb-2 px-3 text-[0.68rem] font-extrabold tracking-widest text-accent/80 uppercase">{{ $item['header'] }}</p>
+            @elseif (isset($item['nonaktif']))
+                <span class="mb-1 flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-white/35" aria-disabled="true">
+                    <i class="bi bi-{{ $item['icon'] }} w-5 text-center text-lg"></i>
+                    <span class="min-w-0"><span class="block truncate">{{ $item['label'] }}</span><span class="block text-[0.68rem] font-medium">{{ $item['nonaktif'] }}</span></span>
+                    <i class="bi bi-lock ml-auto"></i>
+                </span>
             @else
                 @php $active = request()->is(...$item['match']); @endphp
                 <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif

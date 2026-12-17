@@ -5,6 +5,7 @@
 @php
     $role = auth()->user()->panel;
     $kh = $rapor['kehadiran'];
+    $jenis = \App\Nilai::KOMPONEN;
 @endphp
 
 @section('content')
@@ -22,6 +23,27 @@
             </form>
         </x-admin.page-header>
     </div>
+
+    @if ($draft->isNotEmpty())
+        <section class="card mx-auto mb-6 max-w-4xl print:hidden">
+            <div class="card-header">Draft Nilai dari Guru (belum resmi)</div>
+            <p class="px-5 pt-3 text-xs text-slate-500">Hanya untuk dilihat. Nilai bisa berubah sebelum divalidasi Kepala Sekolah.</p>
+            <div class="overflow-x-auto p-2">
+                <table class="table-clean">
+                    <thead><tr><th>Mata Pelajaran</th>@foreach ($jenis as $label)<th class="text-center">{{ $label }}</th>@endforeach<th class="text-center">Sementara</th></tr></thead>
+                    <tbody>
+                        @foreach ($draft as $d)
+                            <tr>
+                                <td><span class="block font-semibold">{{ $d['mapel'] }}</span><span class="text-xs text-slate-500">{{ $d['guru'] }} · dikirim {{ $d['dikirim']->timezone('Asia/Jakarta')->translatedFormat('d M Y H:i') }} WIB</span></td>
+                                @foreach (array_keys($jenis) as $kode)<td class="text-center">{{ $d['nilai'][$kode] ?? '-' }}</td>@endforeach
+                                <td class="text-center font-bold">{{ $d['nilai']['akhir'] ?? '-' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @endif
 
     <article class="card mx-auto max-w-4xl p-6 sm:p-10 print:max-w-none print:rounded-none print:border-0 print:shadow-none">
         <header class="mb-6 flex items-center gap-4 border-b-2 border-primary pb-5">
@@ -49,7 +71,7 @@
                 <thead>
                     <tr>
                         <th class="w-10">No</th><th>Mata Pelajaran</th>
-                        @foreach ($jenis as $j)<th class="text-center">{{ $j['label'] }}</th>@endforeach
+                        @foreach ($jenis as $label)<th class="text-center">{{ $label }}</th>@endforeach
                         <th class="text-center">Nilai Akhir</th><th class="text-center">Predikat</th><th class="text-center">Ket.</th>
                     </tr>
                 </thead>
@@ -57,14 +79,14 @@
                     @forelse ($rapor['baris'] as $b)
                         <tr>
                             <td>{{ $loop->iteration }}</td>
-                            <td class="font-semibold">{{ $b['mapel'] }}</td>
+                            <td class="font-semibold">{{ $b['mapel'] }}<span class="block text-[0.65rem] font-normal text-slate-400">Bobot: @foreach ($jenis as $kode => $label){{ $b['bobot'][$kode] }}%{{ ! $loop->last ? ' / ' : '' }}@endforeach</span></td>
                             @foreach (array_keys($jenis) as $kode)<td class="text-center">{{ $b['jenis'][$kode] !== null ? rtrim(rtrim(number_format($b['jenis'][$kode], 2, ',', ''), '0'), ',') : '-' }}</td>@endforeach
                             <td class="text-center font-bold">{{ $b['akhir'] !== null ? number_format($b['akhir'], 2, ',', '') : '-' }}</td>
                             <td class="text-center"><span class="badge {{ in_array($b['predikat'], ['A', 'B']) ? 'badge-success' : ($b['predikat'] === 'C' ? 'badge-warning' : 'badge-danger') }}">{{ $b['predikat'] }}</span></td>
                             <td class="text-center text-xs">{{ $b['tuntas'] === null ? '-' : ($b['tuntas'] ? 'Tuntas' : 'Belum tuntas') }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="{{ 5 + count($jenis) }}" class="py-10 text-center text-slate-500">Belum ada nilai pada semester ini.</td></tr>
+                        <tr><td colspan="{{ 5 + count($jenis) }}" class="py-10 text-center text-slate-500">Belum ada nilai yang divalidasi pada semester ini.</td></tr>
                     @endforelse
                 </tbody>
                 @if ($rapor['rata'] !== null)
@@ -89,6 +111,6 @@
             </div>
         </section>
 
-        <p class="mt-6 text-xs text-slate-400">Bobot nilai akhir: @foreach ($jenis as $j){{ $j['label'] }} {{ $j['bobot'] }}%{{ ! $loop->last ? ', ' : '' }}@endforeach. Predikat: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60, E &lt; 60.</p>
+        <p class="mt-6 text-xs text-slate-400">Urutan bobot tiap mata pelajaran: {{ implode(' / ', $jenis) }}. Predikat: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60, E &lt; 60.</p>
     </article>
 @endsection

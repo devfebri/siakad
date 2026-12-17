@@ -47,6 +47,7 @@ use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\KelasController;
 use App\Http\Controllers\MapelController;
 use App\Http\Controllers\NilaiController;
+use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\PengumumanController;
@@ -240,9 +241,9 @@ Route::prefix('admin')->middleware('auth', 'checkRole:admin')->group(function ()
     Route::get('/absensi/siswa', [AbsensiController::class, 'siswa'])->name('admin/absensi.siswa');
     Route::post('/absensi', [AbsensiController::class, 'simpan'])->name('admin/absensi.simpan');
     Route::get('/absensi/rekap', [AbsensiController::class, 'rekap'])->name('admin/absensi.rekap');
-    Route::get('/nilai', [NilaiController::class, 'index'])->name('admin/nilai');
-    Route::get('/nilai/siswa', [NilaiController::class, 'siswa'])->name('admin/nilai.siswa');
-    Route::post('/nilai', [NilaiController::class, 'simpan'])->name('admin/nilai.simpan');
+    Route::get('/nilai', [PenilaianController::class, 'index'])->name('admin/nilai');
+    Route::get('/nilai/lembar/{penilaian}', [PenilaianController::class, 'lembar'])->name('admin/nilai.lembar');
+    Route::post('/nilai/periode/{semester}', [PenilaianController::class, 'periode'])->name('admin/nilai.periode');
     Route::get('/nilai/daftar-siswa', [NilaiController::class, 'daftarSiswa'])->name('admin/nilai.daftar');
     Route::get('/rapor/{siswa}', [NilaiController::class, 'rapor'])->name('admin/rapor');
     Route::get('/proses-tahunan', [ProsesTahunanController::class, 'index'])->name('admin/proses-tahunan');
@@ -266,7 +267,6 @@ Route::prefix('admin')->middleware('auth', 'checkRole:admin')->group(function ()
     Route::post('/impor/{jenis}/simpan', [ImporController::class, 'simpan'])->name('admin/impor.simpan');
     Route::get('/tahun-ajaran', [TahunAjaranController::class, 'index'])->name('admin/tahun-ajaran');
     Route::post('/tahun-ajaran', [TahunAjaranController::class, 'store'])->name('admin/tahun-ajaran.store');
-    Route::put('/tahun-ajaran/bobot', [TahunAjaranController::class, 'updateBobot'])->name('admin/tahun-ajaran.bobot');
     Route::put('/tahun-ajaran/{tahunAjaran}', [TahunAjaranController::class, 'update'])->name('admin/tahun-ajaran.update');
     Route::delete('/tahun-ajaran/{tahunAjaran}', [TahunAjaranController::class, 'destroy'])->name('admin/tahun-ajaran.destroy');
     Route::put('/semester/{semester}', [TahunAjaranController::class, 'updateSemester'])->name('admin/semester.update');
@@ -347,9 +347,10 @@ Route::prefix('guru')->middleware('auth', 'checkRole:guru,wali_kelas')->group(fu
     Route::get('/absensi/siswa', [AbsensiController::class, 'siswa'])->name('guru/absensi.siswa');
     Route::post('/absensi', [AbsensiController::class, 'simpan'])->name('guru/absensi.simpan');
     Route::get('/absensi/rekap', [AbsensiController::class, 'rekap'])->name('guru/absensi.rekap');
-    Route::get('/nilai', [NilaiController::class, 'index'])->name('guru/nilai');
-    Route::get('/nilai/siswa', [NilaiController::class, 'siswa'])->name('guru/nilai.siswa');
-    Route::post('/nilai', [NilaiController::class, 'simpan'])->name('guru/nilai.simpan');
+    Route::get('/nilai', [PenilaianController::class, 'index'])->name('guru/nilai');
+    Route::get('/nilai/lembar/{penilaian}', [PenilaianController::class, 'lembar'])->name('guru/nilai.lembar');
+    Route::put('/nilai/bobot', [PenilaianController::class, 'bobot'])->name('guru/nilai.bobot');
+    Route::post('/nilai/lembar/{penilaian}', [PenilaianController::class, 'simpan'])->name('guru/nilai.simpan');
     Route::get('/nilai/daftar-siswa', [NilaiController::class, 'daftarSiswa'])->name('guru/nilai.daftar');
     Route::get('/rapor/{siswa}', [NilaiController::class, 'rapor'])->name('guru/rapor');
     Route::get('/wali', [WaliKelasController::class, 'index'])->middleware('checkRole:wali_kelas')->name('guru/wali');
@@ -429,6 +430,11 @@ Route::prefix('platform')->group(function () {
         Route::redirect('/', '/platform/dashboard');
         Route::get('/dashboard', [PlatformDashboardController::class, 'index'])->name('platform/dashboard');
 
+        // Profil & ganti password Super Admin (memakai halaman Profil Saya yang sama dengan panel lain)
+        Route::get('/profile', [ProfileController::class, 'index'])->name('platform/profile');
+        Route::put('/profile', [ProfileController::class, 'update'])->name('platform/profile.update');
+        Route::put('/profile/password', [ProfileController::class, 'changePassword'])->name('platform/profile.password');
+
         Route::get('/sekolah', [PlatformSekolahController::class, 'index'])->name('platform/sekolah');
         Route::get('/sekolah/data', [PlatformSekolahController::class, 'data'])->name('platform/sekolah.data');
         Route::post('/sekolah', [PlatformSekolahController::class, 'store'])->name('platform/sekolah.store');
@@ -489,6 +495,10 @@ Route::prefix('kepsek')->middleware('auth', 'checkRole:kepsek')->group(function 
     Route::get('/alumni/export', [AlumniController::class, 'export'])->name('kepsek/alumni.export');
     Route::ajaxCrud('kepsek/alumni', AlumniController::class, 'alumni', true);
     Route::get('/rapor/{siswa}', [NilaiController::class, 'rapor'])->name('kepsek/rapor');
+    Route::get('/nilai', [PenilaianController::class, 'index'])->name('kepsek/nilai');
+    Route::get('/nilai/lembar/{penilaian}', [PenilaianController::class, 'lembar'])->name('kepsek/nilai.lembar');
+    Route::post('/nilai/lembar/{penilaian}/validasi', [PenilaianController::class, 'validasi'])->name('kepsek/nilai.validasi');
+    Route::post('/nilai/lembar/{penilaian}/kembalikan', [PenilaianController::class, 'kembalikan'])->name('kepsek/nilai.kembalikan');
 });
 
 // Portal orang tua

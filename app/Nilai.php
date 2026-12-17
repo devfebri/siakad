@@ -12,10 +12,20 @@ class Nilai extends Model
     protected $fillable = ['siswa_id', 'kelas_id', 'mapel_id', 'semester_id', 'jenis', 'nilai', 'dicatat_oleh'];
     protected $casts = ['nilai' => 'float'];
 
-    /** Jenis penilaian beserta label dan bobotnya (dari tabel bobot_nilai milik sekolah; total 100). */
-    public static function jenis(): array
+    /** Komponen nilai akhir. Absensi diambil dari modul absensi; sisanya diisi guru. */
+    public const KOMPONEN = ['absensi' => 'Absensi', 'tugas' => 'Tugas', 'uh' => 'Ulangan Harian', 'uts' => 'UTS', 'uas' => 'UAS'];
+
+    /** Komponen yang diisi manual oleh guru. */
+    public const MANUAL = ['tugas', 'uh', 'uts', 'uas'];
+
+    /** Hanya baris dari lembar penilaian yang sudah divalidasi Kepala Sekolah. */
+    public function scopeDivalidasi($query)
     {
-        return BobotNilai::peta();
+        return $query->whereExists(fn ($q) => $q->selectRaw('1')->from('penilaian')
+            ->where('penilaian.status', Penilaian::DIVALIDASI)
+            ->whereColumn('penilaian.semester_id', 'nilai.semester_id')
+            ->whereColumn('penilaian.rombel_id', 'nilai.kelas_id')
+            ->whereColumn('penilaian.mapel_id', 'nilai.mapel_id'));
     }
 
     public function semester()
@@ -34,22 +44,25 @@ class Nilai extends Model
     }
 
     /**
-     * Nilai akhir tertimbang dari ['tugas' => 80, 'uh' => 90, ...]. Jenis yang belum ada tidak dihitung
-     * (bobotnya dibagi ulang di antara jenis yang sudah terisi).
+     * Nilai akhir tertimbang menurut bobot mapel. Komponen berbobot yang tidak punya data (mis. absensi belum pernah
+     * dicatat) tidak dihitung dan bobotnya dibagi ulang di antara komponen yang ada.
+     *
+     * @param  array<string, ?float>  $per   ['tugas' => 80, 'uh' => 90, ...]
+     * @param  array<string, int>  $bobot
      */
-    public static function nilaiAkhir(array $perJenis): ?float
+    public static function nilaiAkhir(array $per, array $bobot): ?float
     {
         $total = 0.0;
-        $bobot = 0;
+        $jumlah = 0;
 
-        foreach (self::jenis() as $kode => $info) {
-            if (isset($perJenis[$kode])) {
-                $total += $perJenis[$kode] * $info['bobot'];
-                $bobot += $info['bobot'];
+        foreach ($bobot as $kode => $b) {
+            if (isset($per[$kode])) {
+                $total += $per[$kode] * $b;
+                $jumlah += $b;
             }
         }
 
-        return $bobot > 0 ? round($total / $bobot, 2) : null;
+        return $jumlah > 0 ? round($total / $jumlah, 2) : null;
     }
 
     public static function predikat(?float $nilai): string

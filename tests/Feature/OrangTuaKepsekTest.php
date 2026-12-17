@@ -38,6 +38,15 @@ class OrangTuaKepsekTest extends TestCase
         $this->mapel = Mapel::create(['mapel_nama' => 'Matematika']);
     }
 
+    /** Anggap semua nilai yang ada sudah divalidasi Kepala Sekolah. */
+    private function sahkanNilai(): void
+    {
+        foreach (Nilai::all()->unique(fn ($n) => $n->semester_id.'-'.$n->kelas_id.'-'.$n->mapel_id) as $n) {
+            \App\Penilaian::create(['semester_id' => $n->semester_id, 'rombel_id' => $n->kelas_id, 'mapel_id' => $n->mapel_id,
+                'bobot_absensi' => 0, 'bobot_tugas' => 20, 'bobot_uh' => 20, 'bobot_uts' => 25, 'bobot_uas' => 35, 'status' => 'divalidasi']);
+        }
+    }
+
     private function siswa(string $nisn, ?Kelas $kelas = null): Siswa
     {
         return Siswa::create(['nisn' => $nisn, 'nama_siswa' => "Anak $nisn", 'agama' => 'Islam', 'jenis_kelamin' => 'Perempuan', 'tanggal_lahir' => '2009-01-01', 'kelas_id' => ($kelas ?? $this->kelas)->id, 'user_id' => User::factory()->create(['role' => 'siswa'])->id]);
@@ -107,6 +116,8 @@ class OrangTuaKepsekTest extends TestCase
         $this->ortu('ibu.ani', [$s]);
         $semester = Akademik::semesterAktif();
         Nilai::create(['siswa_id' => $s->id, 'kelas_id' => $this->kelas->id, 'mapel_id' => $this->mapel->id, 'jenis' => 'uh', 'nilai' => 88, 'semester_id' => $semester->id]);
+
+        $this->sahkanNilai();
 
         $this->actingAs($budi->user->fresh());
         $this->get('/guru/dashboard')->assertOk()->assertSee('Kelas Wali');
@@ -243,6 +254,8 @@ class OrangTuaKepsekTest extends TestCase
             Nilai::create(['siswa_id' => $s->id, 'kelas_id' => $this->kelas->id, 'mapel_id' => $this->mapel->id, 'jenis' => $j, 'nilai' => 75, 'semester_id' => $semester->id]);
         }
         $o = $this->ortu('wali1', [$s]);
+
+        $this->sahkanNilai();
 
         $this->actingAs($o->user)->get('/ortu/nilai')->assertOk()->assertSee('Anak 1001')->assertSee('Matematika')->assertSee('Belum tuntas')->assertSee('LAPORAN HASIL BELAJAR');
         $this->get('/ortu/nilai?tahun_ajaran=salah')->assertNotFound();

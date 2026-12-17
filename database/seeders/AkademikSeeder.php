@@ -7,6 +7,7 @@ use App\Guru;
 use App\Jadwal;
 use App\Kelas;
 use App\Nilai;
+use App\Penilaian;
 use App\PpdbPendaftar;
 use App\Siswa;
 use App\Support\Akademik;
@@ -58,6 +59,12 @@ class AkademikSeeder extends Seeder
                         ['kelas_id' => $kelas->id, 'nilai' => min(100, $dasar + ($n * 4) % 15)],
                     );
                 }
+                // contoh lembar yang sudah disahkan supaya rapor demo terisi
+                Penilaian::updateOrCreate(
+                    ['semester_id' => $periode['semester_id'], 'rombel_id' => $kelas->id, 'mapel_id' => $g->mapel_id],
+                    ['guru_id' => $g->id, 'bobot_absensi' => 0, 'bobot_tugas' => 20, 'bobot_uh' => 20, 'bobot_uts' => 25, 'bobot_uas' => 35,
+                        'status' => Penilaian::DIVALIDASI, 'divalidasi_at' => now()],
+                );
             }
         }
 

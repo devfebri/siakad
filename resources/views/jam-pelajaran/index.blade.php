@@ -82,23 +82,39 @@
 
                                 {{-- Buat otomatis --}}
                                 <details class="rounded-2xl border border-slate-200 bg-slate-50 p-4" x-show="!tertutup">
-                                    <summary class="cursor-pointer text-sm font-bold text-primary"><i class="bi bi-magic"></i> Buat otomatis</summary>
-                                    <div class="mt-3 grid gap-3 sm:grid-cols-4">
-                                        <div><label class="label" for="o-masuk">Jam masuk</label><input id="o-masuk" type="time" class="input" x-model="oto.jam_masuk"></div>
-                                        <div><label class="label" for="o-durasi">Durasi 1 JP (menit)</label><input id="o-durasi" type="number" min="20" max="120" class="input" x-model.number="oto.durasi"></div>
-                                        <div><label class="label" for="o-jumlah">Jumlah jam pelajaran</label><input id="o-jumlah" type="number" min="1" max="14" class="input" x-model.number="oto.jumlah_jam"></div>
-                                        <div><label class="label" for="o-keg">Upacara/kegiatan awal (menit)</label><input id="o-keg" type="number" min="0" max="120" class="input" x-model.number="oto.kegiatan_menit" placeholder="0 = tidak ada"></div>
+                                    <summary class="cursor-pointer text-sm font-bold text-primary"><i class="bi bi-magic"></i> Buat otomatis: isi semua jam sekaligus</summary>
+                                    <p class="mt-2 text-xs text-slate-500">Isi aturan sehari sekolah di bawah ini, lalu tekan <strong>Buat baris jam</strong>. Jam mulai dan selesai tiap baris dihitung sendiri.</p>
+
+                                    <p class="mt-4 mb-2 text-xs font-extrabold tracking-wider text-slate-500 uppercase">1. Pelajaran</p>
+                                    <div class="grid gap-3 sm:grid-cols-3">
+                                        <div><label class="label" for="o-masuk">Sekolah masuk pukul</label><input id="o-masuk" type="time" class="input" x-model="oto.jam_masuk"></div>
+                                        <div><label class="label" for="o-durasi">1 jam pelajaran (menit)</label><input id="o-durasi" type="number" min="20" max="120" class="input" x-model.number="oto.durasi"></div>
+                                        <div><label class="label" for="o-jumlah">Berapa jam pelajaran sehari</label><input id="o-jumlah" type="number" min="1" max="14" class="input" x-model.number="oto.jumlah_jam"></div>
                                     </div>
-                                    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+
+                                    <p class="mt-4 mb-2 text-xs font-extrabold tracking-wider text-slate-500 uppercase">2. Upacara atau kegiatan sebelum pelajaran</p>
+                                    <div class="grid gap-3 sm:grid-cols-3">
+                                        <div><label class="label" for="o-keg">Lamanya (menit)</label><input id="o-keg" type="number" min="0" max="120" class="input" x-model.number="oto.kegiatan_menit"><p class="mt-1 text-xs text-slate-500">Isi 0 bila tidak ada.</p></div>
+                                        <p class="self-center text-xs text-slate-500 sm:col-span-2"><i class="bi bi-info-circle"></i> Upacara hanya hari Senin? Buat dua template: satu dengan upacara lalu pasang ke <strong>Senin</strong> saja, satu lagi diisi 0 lalu pasang ke <strong>hari lainnya</strong>.</p>
+                                    </div>
+
+                                    <p class="mt-4 mb-2 text-xs font-extrabold tracking-wider text-slate-500 uppercase">3. Istirahat</p>
+                                    <div class="grid gap-3 sm:grid-cols-2">
                                         <template x-for="(i, n) in oto.istirahat" :key="n">
-                                            <div class="grid grid-cols-2 gap-2">
-                                                <div><label class="label">Istirahat <span x-text="n + 1"></span> setelah jam ke-</label><input type="number" min="1" class="input" x-model.number="i.setelah"></div>
-                                                <div><label class="label">Lama (menit)</label><input type="number" min="0" max="120" class="input" x-model.number="i.menit"></div>
+                                            <div class="rounded-xl border border-slate-200 bg-white p-3">
+                                                <p class="mb-2 text-sm font-bold">Istirahat ke-<span x-text="n + 1"></span></p>
+                                                <div class="grid grid-cols-2 gap-2">
+                                                    <div><label class="label" :for="'o-ist-s' + n">Sesudah pelajaran ke</label><input :id="'o-ist-s' + n" type="number" min="1" class="input" x-model.number="i.setelah"></div>
+                                                    <div><label class="label" :for="'o-ist-m' + n">Lamanya (menit)</label><input :id="'o-ist-m' + n" type="number" min="0" max="120" class="input" x-model.number="i.menit"></div>
+                                                </div>
                                             </div>
                                         </template>
                                     </div>
-                                    <button type="button" class="btn btn-soft btn-sm mt-3" :disabled="membuat" @click="buatOtomatis()"><i class="bi bi-lightning-charge"></i> Buat baris jam</button>
-                                    <span class="ml-2 text-xs text-slate-500">Mengganti baris di bawah. Hasilnya masih bisa diedit.</span>
+                                    <p class="mt-1 text-xs text-slate-500">Isi lamanya 0 bila istirahat itu tidak ada.</p>
+
+                                    <p class="mt-4 rounded-xl bg-primary-soft px-3 py-2 text-sm" x-show="perkiraanPulang" role="status">Dengan isian ini: masuk <strong x-text="oto.jam_masuk"></strong>, selesai <strong x-text="perkiraanPulang"></strong>.</p>
+                                    <button type="button" class="btn btn-primary btn-sm mt-3" :disabled="membuat" @click="buatOtomatis()"><i class="bi bi-lightning-charge"></i> Buat baris jam</button>
+                                    <span class="ml-2 text-xs text-slate-500">Baris yang sudah ada di bawah akan diganti. Hasilnya masih bisa diedit.</span>
                                 </details>
 
                                 {{-- Baris jam --}}
@@ -113,8 +129,8 @@
                                                         <td class="min-w-40 px-2 py-1.5"><select class="select !py-1.5" x-model="s.jenis" :disabled="tertutup"><option value="pelajaran">Pelajaran</option><option value="istirahat">Istirahat</option><option value="kegiatan">Upacara / kegiatan</option></select></td>
                                                         <td class="px-3 py-1.5 font-display font-bold text-primary" x-text="jamKe(n) ?? '-'"></td>
                                                         <td class="px-2 py-1.5"><input class="input !py-1.5" x-model="s.label" maxlength="60" :placeholder="s.jenis === 'pelajaran' ? 'Jam ke-' + jamKe(n) : ''" :disabled="tertutup"></td>
-                                                        <td class="px-2 py-1.5"><input type="time" class="input !py-1.5" x-model="s.mulai" :class="galatBaris[n] ? 'is-invalid' : ''" :disabled="tertutup"></td>
-                                                        <td class="px-2 py-1.5"><input type="time" class="input !py-1.5" x-model="s.selesai" :class="galatBaris[n] ? 'is-invalid' : ''" :disabled="tertutup"></td>
+                                                        <td class="px-2 py-1.5"><input type="time" class="input !py-1.5" x-model="s.mulai" @change="isiSelesai(s)" :class="galatBaris[n] ? 'is-invalid' : ''" :disabled="tertutup"></td>
+                                                        <td class="px-2 py-1.5"><input type="time" class="input !py-1.5" x-model="s.selesai" @change="s.otomatis = false" :class="galatBaris[n] ? 'is-invalid' : ''" :disabled="tertutup"></td>
                                                         <td class="px-2 py-1.5 text-right"><button type="button" class="btn btn-ghost btn-sm" x-show="!tertutup" @click="form.slots.splice(n, 1)" aria-label="Hapus baris"><i class="bi bi-trash text-red-500"></i></button></td>
                                                     </tr>
                                                 </template>
@@ -150,12 +166,37 @@
             oto: { jam_masuk: cfg.bawaan.jam_masuk, durasi: cfg.bawaan.durasi, jumlah_jam: 8, kegiatan_menit: 0, istirahat: [{ setelah: 3, menit: 15 }, { setelah: 6, menit: 30 }] },
             menyimpan: false, membuat: false, menyalin: false,
 
+            // perkiraan jam selesai dari isian otomatis (aturan yang sama dengan server); kosong bila isian belum lengkap
+            get perkiraanPulang() {
+                const o = this.oto, jumlah = Number(o.jumlah_jam), durasi = Number(o.durasi);
+                if (!o.jam_masuk || !(jumlah > 0) || !(durasi > 0)) return '';
+                const istirahat = {};
+                o.istirahat.forEach((i) => { if (i.menit > 0 && i.setelah >= 1 && i.setelah < jumlah) istirahat[i.setelah] = Number(i.menit); });
+                const [jam, menit] = o.jam_masuk.split(':').map(Number);
+                const total = jam * 60 + menit + (Number(o.kegiatan_menit) || 0) + jumlah * durasi + Object.values(istirahat).reduce((a, m) => a + m, 0);
+                return total < 24 * 60 ? [Math.floor(total / 60), total % 60].map((v) => String(v).padStart(2, '0')).join(':') : '';
+            },
+
             get terpakai() { const p = {}; this.templates.filter((t) => t.id !== this.form.id).forEach((t) => t.hari.forEach((h) => { p[h] = t.nama; })); return p; },
             jamKe(n) { if (this.form.slots[n]?.jenis !== 'pelajaran') return null; return this.form.slots.slice(0, n + 1).filter((s) => s.jenis === 'pelajaran').length; },
 
             baru() { this.aktif = true; this.galat = ''; this.galatBaris = {}; this.form = { id: null, nama: '', hari: [], slots: [] }; },
             ubah(t) { this.aktif = true; this.galat = ''; this.galatBaris = {}; this.form = JSON.parse(JSON.stringify({ id: t.id, nama: t.nama, hari: t.hari, slots: t.slots.map(({ jenis, label, mulai, selesai }) => ({ jenis, label, mulai, selesai })) })); },
-            tambahBaris() { const akhir = this.form.slots[this.form.slots.length - 1]; this.form.slots.push({ jenis: 'pelajaran', label: '', mulai: akhir?.selesai ?? cfg.bawaan.jam_masuk, selesai: '' }); },
+            tambahBaris() {
+                const akhir = this.form.slots[this.form.slots.length - 1];
+                const baris = { jenis: 'pelajaran', label: '', mulai: akhir?.selesai || cfg.bawaan.jam_masuk, selesai: '' };
+                this.isiSelesai(baris);
+                this.form.slots.push(baris);
+            },
+            // Selesai = Mulai + 1 JP untuk baris pelajaran; berhenti mengikuti begitu admin mengisi Selesai sendiri.
+            isiSelesai(s) {
+                if (s.jenis !== 'pelajaran' || !s.mulai || (s.selesai && !s.otomatis && s.selesai > s.mulai)) return;
+                const [jam, menit] = s.mulai.split(':').map(Number);
+                const total = jam * 60 + menit + (Number(this.oto.durasi) || cfg.bawaan.durasi);
+                if (total >= 24 * 60) return;
+                s.selesai = [Math.floor(total / 60), total % 60].map((v) => String(v).padStart(2, '0')).join(':');
+                s.otomatis = true;
+            },
             urutkan() { this.form.slots.sort((a, b) => (a.mulai || '').localeCompare(b.mulai || '')); },
 
             async panggil(url, badan, metode = 'POST') {

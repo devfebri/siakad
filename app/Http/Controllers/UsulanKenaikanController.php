@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Kelas;
+use App\Support\KelengkapanNilai;
 use App\LogAktivitas;
 use App\Support\ProsesTahunan;
 use App\UsulanKenaikan;
@@ -27,6 +28,7 @@ class UsulanKenaikanController extends Controller
             'rombel' => $rombel->map(fn (Kelas $k) => [
                 'kelas' => $k,
                 'akhir' => ProsesTahunan::tingkatAkhir($k),
+                'nilai' => KelengkapanNilai::rombel($k),
                 'siswa' => $k->anggota()->where('siswa.status', 'aktif')->orderBy('nama_siswa')->get(['siswa.id', 'nisn', 'nama_siswa']),
             ]),
             'usulan' => $usulan,
@@ -37,6 +39,9 @@ class UsulanKenaikanController extends Controller
     {
         $aktif = ProsesTahunan::tahunAktif();
         abort_unless($aktif && $kelas->tahun_ajaran_id === $aktif->id && $kelas->wali_guru_id === auth()->user()->guru?->id, 403, 'Anda bukan wali kelas rombel ini.');
+
+        $nilai = KelengkapanNilai::rombel($kelas);
+        abort_unless($nilai['siap'], 409, 'Usulan belum bisa diisi: '.$nilai['pesan'].'.');
 
         $akhir = ProsesTahunan::tingkatAkhir($kelas);
         $data = $request->validate([

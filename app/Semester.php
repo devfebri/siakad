@@ -10,8 +10,8 @@ class Semester extends Model
     use \App\Concerns\BelongsToSekolah;
 
     protected $table = 'semester';
-    protected $fillable = ['tahun_ajaran_id', 'jenis', 'mulai', 'selesai', 'kkm', 'aktif'];
-    protected $casts = ['mulai' => 'date', 'selesai' => 'date', 'aktif' => 'boolean', 'kkm' => 'integer'];
+    protected $fillable = ['tahun_ajaran_id', 'jenis', 'mulai', 'selesai', 'kkm', 'aktif', 'penilaian_dibuka', 'penilaian_diubah_at', 'penilaian_diubah_oleh'];
+    protected $casts = ['mulai' => 'date', 'selesai' => 'date', 'aktif' => 'boolean', 'kkm' => 'integer', 'penilaian_dibuka' => 'boolean', 'penilaian_diubah_at' => 'datetime'];
 
     public const JENIS = ['Ganjil', 'Genap'];
 
@@ -38,10 +38,16 @@ class Semester extends Model
         });
     }
 
+    /** Semester yang penilaiannya sedang dibuka admin (semester aktif didahulukan); null bila tidak ada. */
+    public static function penilaianBerjalan(): ?self
+    {
+        return static::query()->where('penilaian_dibuka', true)->orderByDesc('aktif')->orderByDesc('mulai')->with('tahunAjaran')->first();
+    }
+
     public function dipakai(): bool
     {
         return Jadwal::where('semester_id', $this->id)->exists() || Nilai::where('semester_id', $this->id)->exists() || Absensi::where('semester_id', $this->id)->exists()
-            || TugasMengajar::where('semester_id', $this->id)->exists() || JadwalDraf::where('semester_id', $this->id)->exists();
+            || TugasMengajar::where('semester_id', $this->id)->exists() || JadwalDraf::where('semester_id', $this->id)->exists() || Penilaian::where('semester_id', $this->id)->exists();
     }
 
     public static function untukTanggal($tanggal): ?self

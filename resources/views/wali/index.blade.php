@@ -8,6 +8,7 @@
     @forelse ($rombel as $r)
         <div class="card mb-6 overflow-x-auto">
             <div class="card-header">Rombel {{ $r['kelas']->nama_kelas }} <span class="badge badge-muted">{{ $r['siswa']->count() }} siswa</span></div>
+            @if (! $r['nilai']['siap'])@include('wali._kelengkapan', ['nilai' => $r['nilai']])@endif
             <table class="table-clean">
                 <thead><tr><th class="w-12">No</th><th>Nama</th><th>Kehadiran bulan ini</th><th>Rata-rata nilai</th><th>Orang tua/wali</th><th class="text-right">Rapor</th></tr></thead>
                 <tbody>

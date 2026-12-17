@@ -21,7 +21,7 @@
                     <span class="mx-auto mb-4 grid size-24 place-items-center rounded-3xl bg-primary font-display text-4xl font-bold text-white shadow-lift">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
                 @endif
                 <h2 class="font-display text-lg font-bold">{{ $user->name }}</h2>
-                <p class="badge badge-accent mt-1 capitalize">{{ $role }}</p>
+                <p class="badge badge-accent mt-1 capitalize">{{ $role === 'platform' ? 'Super Admin' : $role }}</p>
                 <p class="mt-2 text-sm text-slate-500">{{ $user->email }}</p>
                 @if ($extra)
                     <dl class="mt-5 space-y-2 border-t border-slate-100 pt-5 text-left text-sm">

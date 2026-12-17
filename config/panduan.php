@@ -153,15 +153,26 @@ return [
         ],
         [
             'slug' => 'nilai-rapor-admin', 'judul' => 'Memasukkan nilai dan mencetak rapor', 'kategori' => 'Akademik', 'ikon' => 'journal-check', 'panel' => ['admin'], 'modul' => 'nilai_rapor',
-            'ringkas' => 'Nilai dimasukkan per kelas, mata pelajaran, dan jenis penilaian. Rapor dicetak per siswa.',
+            'ringkas' => 'Admin membuka periode penilaian, guru mengisi nilai, Kepala Sekolah memvalidasi, lalu rapor bisa dicetak.',
             'langkah' => [
-                'Buka **Nilai & Rapor**, tab **Input Nilai**.',
-                'Pilih **Kelas**, **Mata Pelajaran**, dan **Jenis Penilaian**. Daftar siswa muncul.',
-                'Isi kolom **Nilai (0–100)** tiap siswa, lalu simpan.',
-                'Untuk rapor, buka tab **Rapor Siswa**, pilih kelas dan siswa, lalu tekan **Buka Rapor**. Dari sana bisa dicetak.',
+                'Buka **Nilai & Rapor**, lalu tekan **Buka penilaian** pada semester yang dinilai. Sebelum dibuka, menu Penilaian guru terkunci.',
+                'Guru mengisi bobot per mata pelajaran, mengisi nilai, lalu menyimpan permanen. Kepala Sekolah memvalidasi.',
+                'Pantau tiap lembar di **Status Lembar Nilai**.',
+                'Untuk rapor, pilih kelas dan siswa di bagian **Rapor Siswa**, lalu tekan **Buka Rapor**.',
             ],
-            'tips' => ['Nilai akhir dihitung dari bobot tiap jenis penilaian yang diatur di menu **Tahun Ajaran**.'],
+            'tips' => ['Rapor hanya memuat nilai yang sudah divalidasi Kepala Sekolah.', 'Setelah penilaian selesai, tekan **Tutup penilaian**.'],
             'tautan' => ['admin/nilai', 'Buka Nilai & Rapor'],
+        ],
+        [
+            'slug' => 'kepsek-validasi-nilai', 'judul' => 'Memvalidasi nilai dari guru', 'kategori' => 'Akademik', 'ikon' => 'patch-check', 'panel' => ['kepsek'], 'modul' => 'nilai_rapor', 'mulai' => true,
+            'ringkas' => 'Setujui nilai yang disimpan permanen oleh guru, atau kembalikan dengan catatan.',
+            'langkah' => [
+                'Buka **Validasi Nilai**, lalu tekan **Lihat** pada lembar yang menunggu.',
+                'Periksa nilai tiap siswa. Angka tidak bisa diubah di sini.',
+                'Tekan **Setujui Nilai**, atau tulis catatan lalu **Kembalikan ke Guru**.',
+            ],
+            'tips' => ['Nilai baru terlihat oleh siswa dan orang tua sebagai nilai resmi setelah disetujui.'],
+            'tautan' => ['kepsek/nilai', 'Buka Validasi Nilai'],
         ],
         [
             'slug' => 'berita-pengumuman', 'judul' => 'Menulis berita, pengumuman, agenda, dan galeri', 'kategori' => 'Website & PPDB', 'ikon' => 'newspaper', 'panel' => ['admin'], 'modul' => 'konten_web',
@@ -373,14 +384,15 @@ return [
         ],
         [
             'slug' => 'guru-nilai', 'judul' => 'Memasukkan nilai dan membuka rapor', 'kategori' => 'Mengajar', 'ikon' => 'journal-check', 'panel' => ['guru'], 'modul' => 'nilai_rapor', 'mulai' => true,
-            'ringkas' => 'Nilai dimasukkan per kelas, mata pelajaran, dan jenis penilaian.',
+            'ringkas' => 'Isi bobot per mata pelajaran, isi nilai, kirim draft bila perlu, lalu simpan permanen untuk divalidasi.',
             'langkah' => [
-                'Buka **Nilai & Rapor**, tab **Input Nilai**.',
-                'Pilih **Kelas**, **Mata Pelajaran**, dan **Jenis Penilaian** (tugas, ulangan harian, UTS, atau UAS).',
-                'Isi kolom **Nilai (0–100)** tiap siswa lalu simpan.',
-                'Untuk melihat rapor, buka tab **Rapor Siswa**, pilih kelas dan siswa, lalu **Buka Rapor**.',
+                'Buka **Penilaian**. Menu ini terkunci sampai admin membuka penilaian semester.',
+                'Pada kartu mata pelajaran dan kelas, isi bobot **Absensi, Tugas, Ulangan Harian, UTS, UAS** (total 100%), lalu **Simpan Bobot**.',
+                'Tekan **Mulai Menilai**. Isi Tugas, Ulangan Harian, UTS, dan UAS. Absensi terisi otomatis.',
+                '**Kirim Draft ke Siswa** bila ingin siswa melihat nilai sementara.',
+                'Tekan **Simpan Permanen**. Nilai menunggu validasi Kepala Sekolah dan tidak bisa diubah lagi.',
             ],
-            'tips' => ['Nilai di luar 0–100 ditolak. Nilai yang sudah tersimpan bisa diperbaiki kapan saja selama semesternya masih aktif.'],
+            'tips' => ['Bila Kepala Sekolah mengembalikan nilai, perbaiki sesuai catatannya lalu simpan permanen ulang.'],
             'tautan' => ['guru/nilai', 'Buka Nilai & Rapor'],
         ],
         [
@@ -398,6 +410,7 @@ return [
             'ringkas' => 'Khusus guru yang menjadi wali kelas.',
             'langkah' => [
                 'Buka **Kelas Wali** untuk melihat siswa di rombel yang Anda ampu.',
+                'Menu **Usulan Kenaikan** terbuka setelah semua mata pelajaran di kelas punya nilai akhir yang sudah divalidasi.',
                 'Di akhir tahun, buka **Usulan Kenaikan**. Untuk tiap siswa, pilih **naik** atau **tinggal** dan tulis catatan bila perlu.',
                 'Admin yang memproses hasilnya di menu **Proses Tahunan**.',
             ],

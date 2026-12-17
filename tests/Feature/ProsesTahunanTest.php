@@ -136,6 +136,9 @@ class ProsesTahunanTest extends TestCase
         $b = $this->siswa('2', $this->x);
         $lulusan = $this->siswa('3', $this->xii);
 
+        $this->sahkanNilai($this->x, [$a, $b]);
+        $this->sahkanNilai($this->xii, [$lulusan]);
+
         $this->actingAs($budi->user->fresh());
         $this->get('/guru/usulan')->assertOk()->assertSee('Rombel X A')->assertSee('Siswa 1')->assertDontSee('Siswa 3');
         $this->putJson("/guru/usulan/{$this->x->id}", ['usulan' => [$a->id => 'naik', $b->id => 'tinggal'], 'catatan' => [$b->id => 'Nilai kurang']])->assertOk();
@@ -151,6 +154,49 @@ class ProsesTahunanTest extends TestCase
         $this->assertSame(['lulus'], UsulanKenaikan::where('rombel_id', $this->xii->id)->pluck('usulan')->all(), 'siswa rombel lain diabaikan');
 
         $this->actingAs(User::factory()->create(['role' => 'guru']))->get('/guru/usulan')->assertRedirect(route('guru/dashboard'));
+    }
+
+    /** Nilai akhir mapel sudah divalidasi Kepala Sekolah untuk siswa-siswa ini. */
+    private function sahkanNilai(Kelas $kelas, array $siswa, ?Mapel $mapel = null, string $status = 'divalidasi'): void
+    {
+        $kunci = ['semester_id' => Akademik::semesterAktif()->id, 'mapel_id' => ($mapel ?? $this->mapel)->id];
+        \App\Penilaian::updateOrCreate($kunci + ['rombel_id' => $kelas->id], ['status' => $status]);
+        foreach ($siswa as $s) {
+            \App\Nilai::updateOrCreate($kunci + ['siswa_id' => $s->id, 'jenis' => 'uas'], ['kelas_id' => $kelas->id, 'nilai' => 80]);
+        }
+    }
+
+    public function test_menu_usulan_terkunci_sampai_semua_mapel_punya_nilai_akhir(): void
+    {
+        $budi = $this->guru('Budi');
+        $this->x->update(['wali_guru_id' => $budi->id]);
+        Kelas::sinkronkanPeranWali();
+        $a = $this->siswa('1', $this->x);
+        $b = $this->siswa('2', $this->x);
+        $fisika = Mapel::create(['mapel_nama' => 'Fisika']);
+        foreach ([$this->mapel, $fisika] as $m) {
+            \App\TugasMengajar::create(['semester_id' => Akademik::semesterAktif()->id, 'rombel_id' => $this->x->id, 'mapel_id' => $m->id, 'guru_id' => $budi->id, 'jp_per_minggu' => 2]);
+        }
+        $this->actingAs($budi->user->fresh());
+        $simpan = fn () => $this->putJson("/guru/usulan/{$this->x->id}", ['usulan' => [$a->id => 'naik']]);
+
+        $this->get('/guru/dashboard')->assertSee('2 MK belum lengkap')->assertDontSee('href="'.route('guru/usulan').'"', false);
+        $this->get('/guru/usulan')->assertOk()->assertSee('Fisika, Matematika')->assertDontSee('Simpan usulan');
+        $simpan()->assertStatus(409);
+        $this->get('/guru/wali')->assertOk()->assertSee('Fisika, Matematika');
+
+        // satu mapel lengkap; mapel lain baru untuk satu siswa, atau belum divalidasi
+        $this->sahkanNilai($this->x, [$a, $b]);
+        $this->sahkanNilai($this->x, [$a], $fisika);
+        $this->get('/guru/dashboard')->assertSee('1 MK belum lengkap');
+        $this->sahkanNilai($this->x, [$a, $b], $fisika, 'permanen');
+        $this->get('/guru/dashboard')->assertSee('1 MK belum lengkap');
+        $simpan()->assertStatus(409);
+
+        $this->sahkanNilai($this->x, [$a, $b], $fisika);
+        $this->get('/guru/dashboard')->assertDontSee('MK belum lengkap')->assertSee('href="'.route('guru/usulan').'"', false);
+        $this->get('/guru/usulan')->assertSee('Simpan usulan');
+        $simpan()->assertOk();
     }
 
     // ------------------------------------------------------------ kenaikan
