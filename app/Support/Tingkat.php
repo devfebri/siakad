@@ -29,6 +29,12 @@ class Tingkat
         return null;
     }
 
+    /** 7 → "VII". */
+    public static function romawi(int $tingkat): string
+    {
+        return array_search($tingkat, self::ROMAWI, true) ?: (string) $tingkat;
+    }
+
     /** Tingkat paling akhir menurut jenjang sekolah (kelulusan terjadi setelahnya). */
     public static function akhir(?Sekolah $sekolah = null): int
     {

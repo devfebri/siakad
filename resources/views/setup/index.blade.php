@@ -88,29 +88,85 @@
         </form>
 
         {{-- 3. Mapel dan rombel --}}
-        <form id="langkah-struktur" data-ajax-form data-reset novalidate action="{{ route('admin/setup.struktur') }}"
-            class="card">
-            <div class="card-header">3. Mata pelajaran & rombel @if ($langkah['struktur']['selesai'])
-                    <span class="badge badge-success">{{ $jumlah['mapel'] }} mapel · {{ $jumlah['rombel'] }}
-                        rombel</span>
-                @endif
-            </div>
-            <div class="grid gap-3 p-5 sm:grid-cols-2">
-                <div><label class="label" for="st_mapel">Mata pelajaran <span class="font-normal text-slate-400">(satu
-                            per baris)</span></label>
-                    <textarea id="st_mapel" name="mapel" rows="6" class="textarea"
-                        placeholder="Matematika&#10;Bahasa Indonesia&#10;IPA"></textarea>
+        <div id="langkah-struktur" class="card" x-data="struktur({ ada: @js($mapelAda), tingkat: @js($tingkatOpsi) })">
+            <div class="card-header">3. Mata pelajaran & rombel @if ($langkah['struktur']['selesai'])<span class="badge badge-success">{{ $jumlah['mapel'] }} mapel · {{ $jumlah['rombel'] }} rombel</span>@endif</div>
+
+            @if ($tahunLain->isNotEmpty())
+                <form data-ajax-form novalidate action="{{ route('admin/setup.salin-rombel') }}" class="flex flex-wrap items-end gap-3 border-b border-slate-100 bg-primary-soft/50 px-5 py-4">
+                    <div class="min-w-48 flex-1">
+                        <label class="label" for="salin_ta"><i class="bi bi-clock-history"></i> Pakai data tahun sebelumnya</label>
+                        <select id="salin_ta" name="tahun_ajaran_id" class="select">
+                            @foreach ($tahunLain as $t)<option value="{{ $t->id }}">TA {{ $t->nama }} ({{ $t->rombel_count }} rombel)</option>@endforeach
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-accent btn-sm"><i class="bi bi-files"></i> Salin rombel ke tahun aktif</button>
+                    <p class="w-full text-xs text-slate-500">Nama dan tingkat rombel disalin; yang namanya sudah ada dilewati. Mata pelajaran tidak perlu disalin karena dipakai bersama semua tahun ajaran.</p>
+                </form>
+            @endif
+
+            <form data-ajax-form novalidate action="{{ route('admin/setup.struktur') }}">
+                <div class="space-y-6 p-5">
+                    {{-- Mata pelajaran --}}
+                    <div>
+                        <p class="label">Mata pelajaran @if ($jenjang)<span class="font-normal text-slate-400">· saran untuk {{ $jenjang }}</span>@endif</p>
+                        <p class="mb-3 text-xs text-slate-500">Klik untuk memilih mata pelajaran yang dipakai sekolah Anda. Yang berwarna hijau sudah ada.</p>
+                        @foreach ($standar as $kelompok => $daftar)
+                            <div class="mb-3">
+                                <div class="mb-1 flex items-center gap-3">
+                                    <span class="text-xs font-bold tracking-wider text-slate-500 uppercase">{{ $kelompok }}</span>
+                                    <button type="button" class="text-xs font-semibold text-primary" @click="semua(@js($daftar))">Pilih semua</button>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    @foreach ($daftar as $n)
+                                        <button type="button" @click="toggle(@js($n))" :disabled="sudah(@js($n))"
+                                                class="rounded-full border px-3 py-1 text-sm font-medium transition"
+                                                :class="sudah(@js($n)) ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : (pilih(@js($n)) ? 'border-primary bg-primary text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-primary/50')">
+                                            <i class="bi" :class="sudah(@js($n)) ? 'bi-check-all' : (pilih(@js($n)) ? 'bi-check2' : 'bi-plus')"></i> {{ $n }}
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endforeach
+                        <label class="label mt-4" for="st_mapel">Daftar yang akan ditambahkan <span class="font-normal text-slate-400">(satu per baris, boleh diketik atau diubah)</span></label>
+                        <textarea id="st_mapel" name="mapel" rows="4" class="textarea" x-model="mapelTeks" placeholder="Pilih di atas, atau ketik nama mata pelajaran lain di sini"></textarea>
+                    </div>
+
+                    {{-- Rombel --}}
+                    <div>
+                        <p class="label">Rombel (kelas) tahun ajaran aktif</p>
+                        <p class="mb-3 text-xs text-slate-500">Isi jumlah kelas di tiap tingkat, lalu tekan <strong>Buat daftar kelas</strong>. Tidak perlu mengetik satu per satu.</p>
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <div class="flex flex-wrap items-end gap-3">
+                                <template x-for="t in tingkat" :key="t">
+                                    <div class="w-24">
+                                        <label class="label" :for="'jt' + t" x-text="'Tingkat ' + t"></label>
+                                        <input :id="'jt' + t" type="number" min="0" max="26" class="input" x-model.number="jumlah[t]" placeholder="0">
+                                    </div>
+                                </template>
+                            </div>
+                            <p class="mt-1 text-xs text-slate-500">Jumlah kelas per tingkat{{ $adaPeminatan ? ' (per peminatan bila diisi)' : '' }}. Biarkan 0 untuk tingkat yang tidak ada.</p>
+                            <div class="mt-3 flex flex-wrap items-end gap-3">
+                                <div>
+                                    <label class="label" for="gaya">Gaya nama</label>
+                                    <select id="gaya" class="select !w-auto" x-model="gaya"><option value="romawi">VII A, VII B</option><option value="angka">7A, 7B</option></select>
+                                </div>
+                                @if ($adaPeminatan)
+                                    <div class="min-w-48 flex-1">
+                                        <label class="label" for="pem">Peminatan <span class="font-normal text-slate-400">(opsional, pisahkan koma)</span></label>
+                                        <input id="pem" class="input" x-model="peminatan" placeholder="IPA, IPS">
+                                    </div>
+                                @endif
+                                <button type="button" class="btn btn-soft btn-sm" @click="buatRombel()"><i class="bi bi-magic"></i> Buat daftar kelas</button>
+                            </div>
+                        </div>
+                        <label class="label mt-4" for="st_rombel">Daftar kelas yang akan ditambahkan <span class="font-normal text-slate-400">(satu per baris, boleh diubah)</span></label>
+                        <textarea id="st_rombel" name="rombel" rows="4" class="textarea" x-model="rombelTeks" placeholder="Hasil &quot;Buat daftar kelas&quot; muncul di sini"></textarea>
+                        <p class="mt-1 text-xs text-slate-500"><span x-text="baris(rombelTeks).length"></span> kelas · nama yang sudah ada dilewati. Wali kelas dan anggota rombel diatur di menu Kelas &amp; Jadwal.</p>
+                    </div>
                 </div>
-                <div><label class="label" for="st_rombel">Rombel tahun ajaran aktif <span
-                            class="font-normal text-slate-400">(satu per baris)</span></label>
-                    <textarea id="st_rombel" name="rombel" rows="6" class="textarea" placeholder="VII A&#10;VII B&#10;VIII A"></textarea>
-                </div>
-                <p class="text-xs text-slate-500 sm:col-span-2">Nama yang sudah ada dilewati. Wali kelas dan anggota rombel
-                    diatur di menu Kelas &amp; Jadwal.</p>
-            </div>
-            <div class="flex justify-end border-t border-slate-100 px-5 py-3"><button type="submit"
-                    class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Tambahkan</button></div>
-        </form>
+                <div class="flex justify-end border-t border-slate-100 px-5 py-3"><button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Tambahkan</button></div>
+            </form>
+        </div>
 
         {{-- 4 & 5. Impor --}}
         <div class="grid gap-6 lg:grid-cols-2">
@@ -153,3 +209,45 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('alpine:init', () => {
+        const ROMAWI = [[12, 'XII'], [11, 'XI'], [10, 'X'], [9, 'IX'], [8, 'VIII'], [7, 'VII'], [6, 'VI'], [5, 'V'], [4, 'IV'], [3, 'III'], [2, 'II'], [1, 'I']];
+        Alpine.data('struktur', (cfg) => ({
+            mapelTeks: '', rombelTeks: '', gaya: 'romawi', peminatan: '',
+            jumlah: Object.fromEntries(cfg.tingkat.map((t) => [t, ''])),
+
+            baris(teks) { return teks.split(/\r?\n/).map((x) => x.trim()).filter(Boolean); },
+            sudah(n) { return cfg.ada.includes(n.toLowerCase()); },
+            pilih(n) { return this.baris(this.mapelTeks).some((x) => x.toLowerCase() === n.toLowerCase()); },
+            toggle(n) {
+                const b = this.baris(this.mapelTeks);
+                this.mapelTeks = (this.pilih(n) ? b.filter((x) => x.toLowerCase() !== n.toLowerCase()) : [...b, n]).join('\n');
+            },
+            semua(daftar) {
+                const b = this.baris(this.mapelTeks);
+                daftar.filter((n) => !this.sudah(n) && !this.pilih(n)).forEach((n) => b.push(n));
+                this.mapelTeks = b.join('\n');
+            },
+            buatRombel() {
+                const nama = [];
+                const peminatan = this.peminatan.split(',').map((x) => x.trim()).filter(Boolean);
+                for (const t of cfg.tingkat) {
+                    const n = Math.min(26, Number(this.jumlah[t]) || 0);
+                    if (n < 1) continue;
+                    const awal = this.gaya === 'romawi' ? ROMAWI.find(([angka]) => angka === t)?.[1] ?? String(t) : String(t);
+                    if (peminatan.length) {
+                        peminatan.forEach((p) => { for (let i = 1; i <= n; i++) nama.push(`${awal} ${p} ${i}`); });
+                    } else {
+                        for (let i = 0; i < n; i++) nama.push(this.gaya === 'romawi' ? `${awal} ${String.fromCharCode(65 + i)}` : `${awal}${String.fromCharCode(65 + i)}`);
+                    }
+                }
+                if (!nama.length) { window.toast('Isi jumlah kelas di sedikitnya satu tingkat.', 'error'); return; }
+                const ada = new Set(this.baris(this.rombelTeks).map((x) => x.toLowerCase()));
+                this.rombelTeks = [...this.baris(this.rombelTeks), ...nama.filter((x) => !ada.has(x.toLowerCase()))].join('\n');
+            },
+        }));
+    });
+</script>
+@endpush

@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Http\Middleware\DomainCookieSesi;
+
 /** Sambungan ke aplikasi presensi Ruang Hadir (database dan session dipakai bersama). */
 class RuangHadir
 {
@@ -14,6 +16,12 @@ class RuangHadir
         $sekolah = SekolahAktif::instance()->get();
         if ($basis === '' || ! $sekolah) {
             return null;
+        }
+
+        // Dibuka dari domain kustom yang punya Ruang Hadir sendiri: tetap di domain itu agar login terbawa.
+        $domain = DomainCookieSesi::domainBersama(request()->getHost());
+        if ($domain !== null && $domain === $sekolah->domainAktif()) {
+            $basis = self::alamatDomain($domain);
         }
 
         $path = ltrim((string) $path, '/');
@@ -43,13 +51,26 @@ class RuangHadir
             return null;
         }
 
-        foreach ((array) config('sekolah.aplikasi_terhubung') as $aplikasi) {
+        $terhubung = (array) config('sekolah.aplikasi_terhubung');
+        if (config('sekolah.ruang_hadir_url')) {
+            foreach ((array) config('sekolah.ruang_hadir_domain_kustom') as $domain) {
+                $terhubung[] = self::alamatDomain($domain);
+            }
+        }
+
+        foreach ($terhubung as $aplikasi) {
             if (self::asal((string) $aplikasi) === $tujuan) {
                 return $url;
             }
         }
 
         return null;
+    }
+
+    /** Alamat Ruang Hadir pada domain kustom; skemanya mengikuti RUANG_HADIR_URL. */
+    private static function alamatDomain(string $domain): string
+    {
+        return (parse_url((string) config('sekolah.ruang_hadir_url'), PHP_URL_SCHEME) ?: 'https').'://'.DomainCookieSesi::awalanHadir().'.'.$domain;
     }
 
     /** "skema://host:port" dari alamat http(s) tanpa nama pengguna/sandi; null bila tidak memenuhi. */

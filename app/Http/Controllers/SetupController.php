@@ -7,6 +7,8 @@ use App\Kelas;
 use App\Mapel;
 use App\Semester;
 use App\Setting;
+use App\Support\DaftarStandar;
+use App\Support\SekolahAktif;
 use App\Siswa;
 use App\Support\Akademik;
 use App\TahunAjaran;
@@ -40,6 +42,12 @@ class SetupController extends Controller
             'aktif' => $aktif,
             'akademik' => Akademik::aktif(),
             'langkahJadwal' => $aktif?->tahunAjaran ? \App\Support\LangkahPenjadwalan::untuk($aktif->tahunAjaran, false) : [],
+            'jenjang' => SekolahAktif::instance()->get()?->jenjang,
+            'standar' => DaftarStandar::mapel(SekolahAktif::instance()->get()?->jenjang),
+            'mapelAda' => Mapel::pluck('mapel_nama')->map(fn ($n) => mb_strtolower($n))->values()->all(),
+            'tingkatOpsi' => DaftarStandar::tingkat(SekolahAktif::instance()->get()?->jenjang),
+            'adaPeminatan' => DaftarStandar::adaPeminatan(SekolahAktif::instance()->get()?->jenjang),
+            'tahunLain' => $aktif ? TahunAjaran::where('id', '!=', $aktif->tahun_ajaran_id)->withCount('rombel')->orderByDesc('nama')->get()->where('rombel_count', '>', 0)->values() : collect(),
             'jumlah' => ['mapel' => Mapel::count(), 'rombel' => Kelas::tahunAktif()->count(), 'guru' => Guru::count(), 'siswa' => Siswa::count()],
         ]);
     }
@@ -116,6 +124,29 @@ class SetupController extends Controller
         });
 
         return $this->selesai("{$baru[0]} mata pelajaran dan {$baru[1]} rombel ditambahkan.");
+    }
+
+    /** Salin rombel (nama dan tingkat) dari tahun ajaran lain ke tahun ajaran aktif. Wali dan anggota tidak ikut. */
+    public function salinRombel(Request $request): JsonResponse
+    {
+        $data = $request->validate(['tahun_ajaran_id' => ['required', 'integer', SekolahAktif::ada('tahun_ajaran')]], [], ['tahun_ajaran_id' => 'tahun ajaran']);
+        $tujuan = Akademik::semesterAktif()->tahun_ajaran_id;
+        if ((int) $data['tahun_ajaran_id'] === $tujuan) {
+            throw ValidationException::withMessages(['tahun_ajaran_id' => 'Pilih tahun ajaran selain yang sedang aktif.']);
+        }
+
+        $sudah = Kelas::where('tahun_ajaran_id', $tujuan)->pluck('nama_kelas')->map(fn ($n) => mb_strtolower($n))->flip();
+        $baru = 0;
+        DB::transaction(function () use ($data, $tujuan, $sudah, &$baru) {
+            foreach (Kelas::where('tahun_ajaran_id', $data['tahun_ajaran_id'])->orderBy('nama_kelas')->get(['nama_kelas', 'tingkat']) as $k) {
+                if (! $sudah->has(mb_strtolower($k->nama_kelas))) {
+                    Kelas::create(['nama_kelas' => $k->nama_kelas, 'tingkat' => $k->tingkat, 'tahun_ajaran_id' => $tujuan]);
+                    $baru++;
+                }
+            }
+        });
+
+        return $this->selesai("{$baru} rombel disalin. Siswa dan wali kelas diatur di menu Kelas & Jadwal.");
     }
 
     public function tandaiSelesai(): JsonResponse

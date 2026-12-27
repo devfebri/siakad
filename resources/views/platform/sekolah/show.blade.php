@@ -20,6 +20,32 @@
         <x-admin.stat-card label="Akun pengguna" :value="$jumlah['pengguna']" icon="people" color="emerald" />
     </div>
 
+    <div class="card mb-6">
+        <div class="card-header">Akun Admin Sekolah</div>
+        <div class="divide-y divide-slate-100">
+            @forelse ($daftarAdmin as $a)
+                <form data-ajax-form data-method="PUT" data-reset novalidate action="{{ route('platform/sekolah.admin.password', [$sekolah, $a->id]) }}"
+                      class="grid items-end gap-3 px-5 py-4 sm:grid-cols-3" x-data="{ lihat: false, baru: '' }">
+                    @csrf
+                    <div class="min-w-0"><p class="truncate font-semibold">{{ $a->name }}</p><p class="truncate text-xs text-slate-500">{{ $a->username }} · {{ $a->email }}</p></div>
+                    <div data-field>
+                        <label class="label" for="pw{{ $a->id }}">Password baru (min. 8 karakter)</label>
+                        <div class="flex gap-2">
+                            <input id="pw{{ $a->id }}" name="password" :type="lihat ? 'text' : 'password'" x-model="baru" class="input" minlength="8" maxlength="100" autocomplete="new-password" required>
+                            <button type="button" class="btn btn-outline btn-sm" @click="lihat = !lihat" :aria-label="lihat ? 'Sembunyikan password' : 'Tampilkan password'"><i class="bi" :class="lihat ? 'bi-eye-slash' : 'bi-eye'"></i></button>
+                            <button type="button" class="btn btn-outline btn-sm" title="Buat password acak"
+                                    @click="const k = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; baru = Array.from(crypto.getRandomValues(new Uint32Array(12)), (n) => k[n % k.length]).join(''); lihat = true"><i class="bi bi-shuffle"></i></button>
+                        </div>
+                    </div>
+                    <div class="text-right"><button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-key"></i> Ubah Password</button></div>
+                </form>
+            @empty
+                <p class="px-5 py-6 text-sm text-slate-500">Sekolah ini belum punya akun admin.</p>
+            @endforelse
+        </div>
+        <p class="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">Catat password baru sebelum menyimpan, lalu sampaikan ke admin sekolah. Perubahan ini tercatat di Log Aktivitas.</p>
+    </div>
+
     <div class="mb-6 grid gap-6 lg:grid-cols-3">
         <div class="card p-5 lg:col-span-2">
             <h2 class="font-display text-lg font-bold">Langganan saat ini</h2>

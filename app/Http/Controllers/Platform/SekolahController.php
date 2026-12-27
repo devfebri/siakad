@@ -120,6 +120,7 @@ class SekolahController extends Controller
             'invoice' => $sekolah->invoice()->with('paket:id,nama')->latest('id')->get(),
             'paket' => Paket::with('harga')->where('aktif', true)->orderBy('urutan')->get(),
             'admin' => $sekolah->adminPertama(),
+            'daftarAdmin' => $this->akunAdmin($sekolah)->get(['id', 'name', 'username', 'email']),
             'statusSewa' => $sekolah->statusLangganan(),
             'terkini' => $sekolah->langgananTerkini(),
             'jumlah' => [
@@ -180,6 +181,25 @@ class SekolahController extends Controller
         }
 
         return redirect()->away($url);
+    }
+
+    /** Super Admin mengganti password salah satu akun admin sekolah (mis. admin lupa password). */
+    public function passwordAdmin(Request $request, Sekolah $sekolah, int $pengguna): JsonResponse
+    {
+        $admin = $this->akunAdmin($sekolah)->whereKey($pengguna)->firstOrFail();
+        $data = $request->validate(['password' => ['required', 'string', 'min:8', 'max:100']], [], ['password' => 'password baru']);
+
+        $admin->update(['password' => $data['password'], 'remember_token' => \Illuminate\Support\Str::random(60)]);
+        // isi password tidak pernah ikut dicatat
+        LogAktivitas::catat('admin.password', "Password admin {$admin->username} di {$sekolah->nama} diganti oleh Super Admin.", $sekolah->id, ['admin_id' => $admin->id]);
+
+        return response()->json(['message' => "Password {$admin->username} berhasil diubah. Sampaikan password baru kepada admin sekolah."]);
+    }
+
+    /** Akun berperan admin milik sekolah itu (tanpa filter sekolah aktif, karena Super Admin tidak terikat sekolah). */
+    private function akunAdmin(Sekolah $sekolah)
+    {
+        return User::withoutGlobalScopes()->where('sekolah_id', $sekolah->id)->denganPeran(\App\Peran::ADMIN)->orderBy('id');
     }
 
     /** Subdomain, domain, dan username admin disimpan huruf kecil; "www." di depan domain kustom dibuang (sama seperti pencocokan alamat). */

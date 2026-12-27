@@ -260,6 +260,7 @@ Route::prefix('admin')->middleware('auth', 'checkRole:admin')->group(function ()
     Route::put('/setup/identitas', [SetupController::class, 'identitas'])->name('admin/setup.identitas');
     Route::put('/setup/akademik', [SetupController::class, 'akademik'])->name('admin/setup.akademik');
     Route::post('/setup/struktur', [SetupController::class, 'struktur'])->name('admin/setup.struktur');
+    Route::post('/setup/salin-rombel', [SetupController::class, 'salinRombel'])->name('admin/setup.salin-rombel');
     Route::post('/setup/selesai', [SetupController::class, 'tandaiSelesai'])->name('admin/setup.selesai');
     Route::get('/impor', [ImporController::class, 'index'])->name('admin/impor');
     Route::get('/impor/{jenis}/template', [ImporController::class, 'template'])->name('admin/impor.template');
@@ -446,6 +447,7 @@ Route::prefix('platform')->group(function () {
         Route::post('/sekolah/{sekolah}/status', [PlatformSekolahController::class, 'status'])->name('platform/sekolah.status');
         Route::post('/sekolah/{sekolah}/invoice', [PlatformSekolahController::class, 'buatInvoice'])->name('platform/sekolah.invoice');
         Route::post('/sekolah/{sekolah}/masuk', [PlatformSekolahController::class, 'masuk'])->name('platform/sekolah.masuk');
+        Route::put('/sekolah/{sekolah}/admin/{pengguna}/password', [PlatformSekolahController::class, 'passwordAdmin'])->whereNumber(['sekolah', 'pengguna'])->name('platform/sekolah.admin.password');
 
         Route::get('/pengaturan', [PlatformPengaturanController::class, 'index'])->name('platform/pengaturan');
         Route::put('/pengaturan', [PlatformPengaturanController::class, 'simpan'])->name('platform/pengaturan.simpan');

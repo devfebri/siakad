@@ -74,7 +74,7 @@
     "src": "node_modules/quill/dist/quill.snow.css"
   },
   "node_modules/quill/quill.js": {
-    "file": "assets/quill-ryTzUdc7.js",
+    "file": "assets/quill-DNqmfNAj.js",
     "name": "quill",
     "src": "node_modules/quill/quill.js",
     "isDynamicEntry": true,
@@ -83,7 +83,7 @@
     ]
   },
   "node_modules/sweetalert2/dist/sweetalert2.all.js": {
-    "file": "assets/sweetalert2.all-cqt8xBgP.js",
+    "file": "assets/sweetalert2.all-BSbrOJAG.js",
     "name": "sweetalert2.all",
     "src": "node_modules/sweetalert2/dist/sweetalert2.all.js",
     "isDynamicEntry": true,
@@ -92,7 +92,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-LJIINPVY.css",
+    "file": "assets/app-CjDCpgGa.css",
     "name": "app",
     "names": [
       "app.css"
@@ -111,7 +111,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-C9d6aOiW.js",
+    "file": "assets/app-CgCHx4aJ.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -125,7 +125,7 @@
     ],
     "css": [
       "assets/app-T-KnERaL.css",
-      "assets/app-LJIINPVY.css"
+      "assets/app-CjDCpgGa.css"
     ],
     "assets": [
       "assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",

@@ -195,6 +195,36 @@ class RuangHadirTest extends TestCase
         $this->assertSame($tujuan, RuangHadir::url());
     }
 
+    public function test_domain_kustom_terdaftar_cukup_sekali_login(): void
+    {
+        config(['sekolah.ruang_hadir_domain_kustom' => ['sman1contoh.sch.id']]);
+        $this->domainKustom();
+        $this->akun();
+        $tujuan = 'https://hadir.sman1contoh.sch.id/uji';
+
+        $res = $this->get('http://sman1contoh.sch.id/login?redirect='.urlencode($tujuan))->assertOk();
+        $this->assertSame('.sman1contoh.sch.id', $res->getCookie('ruangsekolah_session_bersama', decrypt: false)->getDomain());
+        $this->masuk('http://sman1contoh.sch.id/login')->assertRedirect($tujuan);
+        $this->assertSame($tujuan, RuangHadir::url());
+        $this->assertNull(RuangHadir::tujuanSah('https://hadir.domainlain.sch.id/uji'));
+
+        // Dibuka lewat subdomain platform: tetap seperti semula.
+        $res = $this->get('http://uji.ruangsekolah.test/login');
+        $this->assertSame('.ruangsekolah.test', $res->getCookie('ruangsekolah_session', decrypt: false)->getDomain());
+        $this->assertSame(self::HADIR.'/uji', RuangHadir::url());
+    }
+
+    public function test_nama_subdomain_domain_kustom_mengikuti_ruang_hadir_url(): void
+    {
+        config(['sekolah.ruang_hadir_url' => 'https://presensi.ruangsekolah.test', 'sekolah.ruang_hadir_domain_kustom' => ['sman1contoh.sch.id']]);
+        $this->domainKustom();
+
+        $this->assertNotNull(RuangHadir::tujuanSah('https://presensi.sman1contoh.sch.id/uji'));
+        $this->assertNull(RuangHadir::tujuanSah('https://hadir.sman1contoh.sch.id/uji'));
+        $this->get('http://sman1contoh.sch.id/login')->assertOk();
+        $this->assertSame('https://presensi.sman1contoh.sch.id/uji', RuangHadir::url());
+    }
+
     public function test_subdomain_hadir_tidak_bisa_dipakai_sekolah(): void
     {
         $this->assertContains('hadir', Sekolah::SUBDOMAIN_DICADANGKAN);

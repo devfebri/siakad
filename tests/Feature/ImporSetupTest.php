@@ -334,6 +334,51 @@ class ImporSetupTest extends TestCase
         $this->get('/admin/setup')->assertOk()->assertSee('3 mapel · 2 rombel');
     }
 
+    public function test_wizard_menyarankan_mapel_dan_tingkat_sesuai_jenjang(): void
+    {
+        $this->actingAs($this->admin);
+        $sekolah = SekolahAktif::instance()->get();
+
+        foreach ([['SMP', 'Informatika', "Al-Qur'an Hadis"], ['MTs', "Al-Qur'an Hadis", 'Nahwu'], ['SMA', 'Fisika', 'Nahwu'], ['Wustha', 'Nahwu', 'Fisika'], ['SD', 'IPAS', 'Fisika']] as [$jenjang, $ada, $tidakAda]) {
+            $sekolah->update(['jenjang' => $jenjang]);
+            $html = $this->get('/admin/setup')->assertOk()->getContent();
+            $this->assertStringContainsString('</i> '.e($ada).'
+', $html, "$jenjang memuat $ada");
+            $this->assertStringNotContainsString('</i> '.e($tidakAda).'
+', $html, "$jenjang tidak memuat $tidakAda");
+        }
+        $this->assertSame(range(7, 9), \App\Support\DaftarStandar::tingkat('MTs'));
+        $this->assertSame(range(1, 6), \App\Support\DaftarStandar::tingkat('Ula'));
+        $this->assertSame('VII', \App\Support\Tingkat::romawi(7));
+
+        // mapel yang sudah ada ikut dikirim agar ditandai
+        Mapel::create(['mapel_nama' => 'Matematika']);
+        $this->get('/admin/setup')->assertSee('u0022matematika', false);
+    }
+
+    public function test_wizard_menyalin_rombel_dari_tahun_ajaran_lain(): void
+    {
+        $this->actingAs($this->admin);
+        $aktif = \App\Support\Akademik::semesterAktif()->tahun_ajaran_id;
+        $lama = TahunAjaran::buat('2025/2026');
+        Kelas::create(['nama_kelas' => 'VII A', 'tingkat' => 'VII', 'tahun_ajaran_id' => $lama->id, 'wali_guru_id' => null]);
+        Kelas::create(['nama_kelas' => 'VII B', 'tahun_ajaran_id' => $lama->id]);
+        Kelas::create(['nama_kelas' => 'VII A', 'tahun_ajaran_id' => $aktif]); // sudah ada di tahun aktif
+
+        $this->get('/admin/setup')->assertSee('Pakai data tahun sebelumnya')->assertSee('TA 2025/2026 (2 rombel)');
+
+        $this->postJson('/admin/setup/salin-rombel', ['tahun_ajaran_id' => $aktif])->assertStatus(422)->assertJsonValidationErrors('tahun_ajaran_id');
+        $this->postJson('/admin/setup/salin-rombel', [])->assertStatus(422);
+        $this->postJson('/admin/setup/salin-rombel', ['tahun_ajaran_id' => $lama->id])->assertOk()->assertJsonPath('message', fn ($m) => str_starts_with($m, '1 rombel disalin'));
+        $this->assertSame(['VII A', 'VII B'], Kelas::where('tahun_ajaran_id', $aktif)->orderBy('nama_kelas')->pluck('nama_kelas')->all());
+        $this->postJson('/admin/setup/salin-rombel', ['tahun_ajaran_id' => $lama->id])->assertOk()->assertJsonPath('message', fn ($m) => str_starts_with($m, '0 rombel disalin'));
+
+        // tahun ajaran sekolah lain ditolak
+        $lain = Sekolah::create(['nama' => 'Lain', 'subdomain' => 'lain', 'jenjang' => 'SMA', 'status' => 'aktif', 'tanpa_batas' => true]);
+        $asing = SekolahAktif::jalankan($lain, fn () => TahunAjaran::buat('2024/2025'));
+        $this->postJson('/admin/setup/salin-rombel', ['tahun_ajaran_id' => $asing->id])->assertStatus(422);
+    }
+
     public function test_pengguna_non_admin_tidak_bisa_membuka_wizard(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'guru']));

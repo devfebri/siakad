@@ -153,6 +153,32 @@ class PlatformTest extends TestCase
         $this->assertSame('Pemilik Platform', $super->fresh()->name);
     }
 
+    public function test_super_admin_mengganti_password_admin_sekolah(): void
+    {
+        $this->actingAs($this->superAdmin());
+        $s = $this->sekolahBaru();
+        $admin = $s->adminPertama();
+        $lain = $this->sekolahBaru(['nama' => 'SMA Gamma', 'subdomain' => 'gamma']);
+        $url = "/platform/sekolah/{$s->id}/admin/{$admin->id}/password";
+
+        $this->get("/platform/sekolah/{$s->id}")->assertOk()->assertSee('Akun Admin Sekolah')->assertSee('admin.beta');
+        $this->putJson($url, ['password' => 'pendek'])->assertStatus(422)->assertJsonValidationErrors('password');
+        $this->putJson($url, [])->assertStatus(422);
+        $this->putJson($url, ['password' => 'PasswordBaru9'])->assertOk();
+
+        $this->assertTrue(Hash::check('PasswordBaru9', $admin->fresh()->password));
+        $this->assertDatabaseHas('log_aktivitas', ['aksi' => 'admin.password', 'sekolah_id' => $s->id]);
+        $this->assertDatabaseMissing('log_aktivitas', ['deskripsi' => 'PasswordBaru9']);
+
+        // hanya akun admin milik sekolah itu
+        $this->putJson("/platform/sekolah/{$lain->id}/admin/{$admin->id}/password", ['password' => 'PasswordBaru9'])->assertNotFound();
+        $guru = SekolahAktif::jalankan($s, fn () => User::factory()->create(['role' => 'guru']));
+        $this->putJson("/platform/sekolah/{$s->id}/admin/{$guru->id}/password", ['password' => 'PasswordBaru9'])->assertNotFound();
+
+        // admin sekolah tidak punya akses
+        $this->actingAs($admin)->putJson($url, ['password' => 'PasswordBaru9'])->assertForbidden();
+    }
+
     public function test_super_admin_membuat_sekolah_beserta_admin_pertama(): void
     {
         $this->actingAs($this->superAdmin());

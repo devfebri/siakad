@@ -25,6 +25,9 @@ return [
     // Aplikasi presensi Ruang Hadir, mis. https://hadir.ruangsekolah.site. Kosong = menu dan tombolnya tidak tampil.
     'ruang_hadir_url' => env('RUANG_HADIR_URL'),
 
+    // Domain kustom (dipisah koma, tanpa www) yang punya "hadir.{domain}" sendiri, sehingga cukup sekali login.
+    'ruang_hadir_domain_kustom' => array_values(array_filter(array_map(fn ($d) => strtolower(trim($d, " .")), explode(',', (string) env('RUANG_HADIR_DOMAIN_KUSTOM'))))),
+
     // Aplikasi yang boleh menjadi tujuan ?redirect= saat login dan logout. Hanya skema, host, dan port yang dicocokkan.
     'aplikasi_terhubung' => array_values(array_filter([env('RUANG_HADIR_URL')])),
 

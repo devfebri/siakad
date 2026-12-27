@@ -19,6 +19,11 @@ class TahunAjaran extends Model
         return $this->hasMany(Semester::class)->orderByRaw("jenis = 'Genap'");
     }
 
+    public function rombel()
+    {
+        return $this->hasMany(Kelas::class);
+    }
+
     public function isDitutup(): bool
     {
         return $this->status === 'ditutup';
